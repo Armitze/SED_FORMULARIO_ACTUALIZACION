@@ -1,4 +1,4 @@
 {
-  "version": "1.2.17",
-  "notas": "Incluye ajustes internos del formulario; no cambia lo que debes diligenciar."
+  "version": "1.2.18",
+  "notas": "Creación de tercero: la evidencia ahora es un pantallazo del formulario, como indica el recuadro «Envía tu PDF»."
 }

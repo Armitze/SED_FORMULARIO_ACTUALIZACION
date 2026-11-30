@@ -19,7 +19,7 @@ Desde la consola del navegador, `App` expone: `obtenerEstado()`, `establecer(val
 - [ ] Un RUT en el espacio de la cédula se rechaza con un mensaje; un RIT en cualquier espacio dice que no se pide;
       una foto o escaneo de la cédula se acepta sin avisos de vigencia (60 días).
 - [ ] Con los tres: descarga un PDF con cédula, RUT y certificación, en ese orden, y aparece "Envía tu PDF" con el enlace.
-- [ ] "Envía tu PDF" indica guardar en PDF la página de "Carga finalizada" y enviar ese soporte con los demás documentos.
+- [ ] "Envía tu PDF" indica volver a la pestaña al ver "Carga finalizada", tomar un pantallazo con el botón Guardar y el recuadro, y enviarlo con los demás documentos.
 - [ ] Cambiar o quitar un documento retira "Envía tu PDF" hasta volver a guardar. "Crear otro tercero" deja todo vacío.
 
 ## RIT y RUT en el PDF y en el consolidado

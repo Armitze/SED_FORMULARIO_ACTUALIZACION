@@ -13,7 +13,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '1.2.17';
+  const VERSION = '1.2.18';
   const MAX_OPCIONES_COMBO = 50;
 
   const SCHEMA = window.SCHEMA;
@@ -2041,8 +2041,9 @@
       h('ol', null,
         h('li', null, 'Pulsa «Abrir enlace de envío»: se abre en otra pestaña.'),
         h('li', null, 'Allí selecciona o arrastra el PDF desde tu carpeta de Descargas.'),
-        h('li', null, 'Cuando veas «Carga finalizada», no cierres: pulsa Ctrl + P y elige «Guardar como PDF». Ese es tu soporte.'),
-        h('li', null, 'Envía ese soporte junto con los demás documentos.')),
+        // La evidencia es un pantallazo de esta pantalla (nombre del archivo incluido), no la página de la carga.
+        h('li', null, 'Cuando veas «Carga finalizada», vuelve a esta pestaña y toma un pantallazo donde se vean el botón «Guardar» y este recuadro. Esa es tu evidencia.'),
+        h('li', null, 'Envía ese pantallazo junto con los demás documentos.')),
       h('button', { type: 'button', class: 'enlace', onclick: otraCreacion }, 'Crear otro tercero')));
   }
 
