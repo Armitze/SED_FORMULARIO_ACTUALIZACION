@@ -210,7 +210,7 @@
       { titulo: 'Tarifa ICA (por mil)', tipo: 'decimal', valor: (r) => (r.s.actividadRit ? r.d.tarifaRit : '') },
     ],
     fechaTerminacion: [
-      { titulo: 'Duración (días)', tipo: 'numero', valor: (r) => (r.s.valorTotal && r.s.valorMensual ? r.d.duracionDiasRedondeada : '') },
+      { titulo: 'Duración (días)', tipo: 'decimal3', valor: (r) => (r.s.valorTotal && r.s.valorMensual ? r.d.duracionDiasRedondeada : '') },
       { titulo: 'Valor sin IVA', tipo: 'dinero', valor: (r) => (r.s.valorTotal ? r.d.valorSinIva : '') },
       { titulo: 'IVA', tipo: 'dinero', valor: (r) => (r.s.valorTotal ? r.d.valorIva : '') },
     ],
@@ -429,26 +429,27 @@
     return Number.isFinite(n) ? n : null;
   };
 
-  // Estilos (cellXfs): 0 normal, 1 encabezado, 2 fecha, 3 pesos, 4 enlace, 5 decimal, 6 entero, 7 fecha y hora.
-  const ESTILO_DE_TIPO = { fecha: 2, dinero: 3, decimal: 5, numero: 6, fechaHora: 7 };
+  // Estilos (cellXfs): 0 normal, 1 encabezado, 2 fecha, 3 pesos, 4 enlace, 5 decimal, 6 entero, 7 fecha y hora, 8 tres decimales.
+  const ESTILO_DE_TIPO = { fecha: 2, dinero: 3, decimal: 5, numero: 6, fechaHora: 7, decimal3: 8 };
   const ESTILOS = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
     '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
-    '<numFmts count="3"><numFmt numFmtId="164" formatCode="dd/mm/yyyy"/><numFmt numFmtId="165" formatCode="&quot;$&quot; #,##0"/>' +
-    '<numFmt numFmtId="166" formatCode="dd/mm/yyyy hh:mm"/></numFmts>' +
+    '<numFmts count="4"><numFmt numFmtId="164" formatCode="dd/mm/yyyy"/><numFmt numFmtId="165" formatCode="&quot;$&quot; #,##0"/>' +
+    '<numFmt numFmtId="166" formatCode="dd/mm/yyyy hh:mm"/><numFmt numFmtId="167" formatCode="#,##0.000"/></numFmts>' +
     '<fonts count="3"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font>' +
     '<font><u/><sz val="11"/><color rgb="FF1F3C88"/><name val="Calibri"/></font></fonts>' +
     '<fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>' +
     '<fill><patternFill patternType="solid"><fgColor rgb="FF1F3C88"/><bgColor indexed="64"/></patternFill></fill></fills>' +
     '<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>' +
     '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
-    '<cellXfs count="8"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>' +
+    '<cellXfs count="9"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>' +
     '<xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf>' +
     '<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>' +
     '<xf numFmtId="165" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>' +
     '<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/>' +
     '<xf numFmtId="4" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>' +
     '<xf numFmtId="1" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>' +
-    '<xf numFmtId="166" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs>' +
+    '<xf numFmtId="166" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>' +
+    '<xf numFmtId="167" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs>' +
     '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
 
   const celdaTexto = (ref, v, estilo) => '<c r="' + ref + '" t="inlineStr"' + (estilo ? ' s="' + estilo + '"' : '') + '><is><t xml:space="preserve">' + xml(v) + '</t></is></c>';
@@ -495,6 +496,7 @@
       case 'fechaHora': { const n = serialFechaHora(v); return n == null ? '' : celdaNumero(ref, Math.round(n * 86400) / 86400, 7); }
       case 'dinero': { const n = numero(v); return n == null ? celdaTexto(ref, v) : celdaNumero(ref, Math.round(n), 3); }
       case 'decimal': { const n = numero(v); return n == null ? celdaTexto(ref, v) : celdaNumero(ref, n, 5); }
+      case 'decimal3': { const n = numero(v); return n == null ? celdaTexto(ref, v) : celdaNumero(ref, Math.round(n * 1000) / 1000, 8); }
       case 'numero': { const n = numero(v); return n == null ? celdaTexto(ref, v) : celdaNumero(ref, Math.round(n), 6); }
       case 'sino': return celdaTexto(ref, v === 'SI' ? 'Sí' : v === 'NO' ? 'No' : v);
       case 'marca': return v === 'SI' ? celdaTexto(ref, 'Sí') : '';

@@ -68,6 +68,13 @@ Desde la consola del navegador, `App` expone: `obtenerEstado()`, `establecer(val
       la duración muestra "—". Número de contrato con letras: aviso suave en el paso.
 - [ ] Fecha CRP 1 posterior al acta de inicio: con "¿El contrato fue cedido?" en No (o sin responder) muestra el
       error; al marcar Sí el error desaparece y al volver a No reaparece. El rango 2016–2030 aplica siempre.
+- [ ] Retención, pregunta 4 (costos y gastos) en Sí: las tres deducciones quedan sin marcar y AFC y pensiones
+      voluntarias en No, todo en gris y sin poder cambiarse; lo ya diligenciado no sale en el PDF ni en el Excel.
+      Al volver a No se desbloquea, las deducciones siguen sin marcar y, al marcarlas, reaparecen sus datos y adjuntos.
+- [ ] Administrador: clic derecho sobre el logo abre el menú (no el del navegador) y pide la clave (o crearla si el
+      archivo no trae una); con una clave errada no entra. Cambiar la UVT muestra «Antes: …»; en Listas, agregar un
+      banco sin código avisa qué falta. En Publicar aparece el resumen y, al generar, los tres archivos para descargar.
+      El formulario descargado abre con la UVT y el banco nuevos y con la versión nueva en el pie; el abierto no cambia.
 - [ ] Contrato con SECOP II lento (simula una respuesta demorada): apenas se entra al paso el recuadro dice
       "Consultando SECOP II…" con el ícono girando y la barra que avanza; a los 8 s cambia a "está tardando más de
       lo normal". Salir del paso y volver mantiene el aviso; "Buscar de nuevo" pulsado dos veces hace una sola consulta.

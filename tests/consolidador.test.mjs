@@ -146,6 +146,16 @@ describe('Consolidador.xlsx', () => {
     assert.match(xml, /state="frozen"/);
   });
 
+  test('la duración va con 3 decimales, sin redondear a entero', async () => {
+    const fraccion = Object.assign({}, PERSONA, { valorMensual: '4300000' }); // 48.000.000 × 30 / 4.300.000 = 334,88372…
+    const hoja = async (s) => (await leerHoja(await C.xlsx(C.unificar([registro(s)]).registros, { enlaces: false }))).celdas[columnaDe('Duración (días)') + '2'];
+    assert.deepEqual([(await hoja(fraccion)).numero, (await hoja(fraccion)).estilo], [334.884, '8']);
+    assert.deepEqual([(await hoja(PERSONA)).numero, (await hoja(PERSONA)).estilo], [240, '8']);
+    const estilos = await (await JSZip.loadAsync(await C.xlsx([], { enlaces: false }))).file('xl/styles.xml').async('string');
+    assert.match(estilos, /<numFmt numFmtId="167" formatCode="#,##0\.000"\/>/);
+    assert.equal((/<cellXfs count="(\d+)">([\s\S]*?)<\/cellXfs>/.exec(estilos)[2].match(/<xf /g) || []).length, 9);
+  });
+
   test('con enlaces: cada soporte apunta a su archivo dentro de Contratistas/AÑO/NOMBRE/', async () => {
     const banco = await soporte('cert.pdf');
     const dep = [await soporte('rc.pdf'), await soporte('estudio.pdf')];

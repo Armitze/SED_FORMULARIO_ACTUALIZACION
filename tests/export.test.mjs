@@ -31,6 +31,8 @@ require(path.join(RAIZ, 'src/js/config.js'));
 require(path.join(RAIZ, 'src/js/schema.js'));
 const ExportExcel = require(path.join(RAIZ, 'src/js/export-excel.js'));
 const JSZip = require('jszip');
+const Guardado = require(path.join(RAIZ, 'src/js/guardado.js'));
+const ajustesMod = require(path.join(RAIZ, 'src/js/ajustes.js'));
 const { CATALOGOS, CONFIG, SCHEMA } = globalThis;
 
 // Calc (otro módulo) es opcional: si existe se usa para comparar con lo que calcula Excel.
@@ -952,6 +954,29 @@ const PRUEBA_DOCUMENTOS = String.raw`(async () => {
   const e4 = App.obtenerEstado();
   r.secopElegido = { total: e4.s.valorTotal, mensual: e4.s.valorMensual, cesion: e4.s.cesion, elegido: e4.meta.secop.elegido };
 
+  // Pregunta 4 (costos y gastos) en Sí: de ahí hacia abajo queda bloqueado; en No, el flujo normal.
+  const BLOQ = ['dedDependientes', 'dedHipotecario', 'dedSaludNoPos', 'afc', 'pensionesVoluntarias'];
+  const fotoC4 = async () => {
+    await espera(50);
+    const s = App.obtenerEstado().s;
+    const entradas = (id) => [...document.querySelectorAll('[data-campo="' + id + '"] input')];
+    return { valores: BLOQ.map((id) => s[id]).join('|'), depNombre: s.depNombre, afcEntidad: s.afcEntidad,
+      bloqueados: BLOQ.filter((id) => entradas(id).length && entradas(id).every((el) => el.disabled)).length,
+      c4Libre: entradas('c4').every((el) => !el.disabled),
+      subDependiente: !document.querySelector('[data-campo="depNombre"]').hidden, subAfc: !document.querySelector('[data-campo="afcEntidad"]').hidden,
+      limpio: App.estadoLimpio().depNombre + '|' + App.estadoLimpio().afcEntidad };
+  };
+  App.irA('retencion');
+  App.establecer({ c4: 'NO', dedDependientes: 'SI', depNombre: 'DEPENDIENTE FICTICIO', afc: 'SI', afcEntidad: 'BANCO FICTICIO', pensionesVoluntarias: 'SI' }, 'usuario');
+  r.c4 = { no: await fotoC4() };
+  App.establecer({ c4: 'SI' }, 'usuario');
+  r.c4.si = await fotoC4();
+  App.establecer({ dedHipotecario: 'SI', afc: 'SI' }, 'usuario'); // ni por otra vía se pueden marcar
+  r.c4.forzado = (await fotoC4()).valores;
+  App.establecer({ c4: 'NO' }, 'usuario');
+  r.c4.deVuelta = await fotoC4();
+  App.establecer({ c4: '', depNombre: '', afc: '', afcEntidad: '', pensionesVoluntarias: '' }, 'usuario');
+
   // Guardado dentro del propio HTML.
   const g = document.getElementById('guardado');
   r.guardado = { estado: g.dataset.estado, texto: g.textContent, soporta: Guardado.soportaArchivos() };
@@ -991,6 +1016,96 @@ const PRUEBA_COPIA = String.raw`(async () => {
     worker: (window.PDFJS_WORKER_SRC || '').slice(0, 5), workerBloque: !!document.getElementById('pdfjs-worker-src') };
 })()`;
 
+// Menú del administrador (clic derecho sobre el logo): crea la clave, cambia la UVT, agrega un banco, habilita
+// un código ARL y genera los archivos de la versión nueva (sin red: a partir del propio archivo).
+const CLAVE_ADMIN = 'clave-ficticia-1';
+const PRUEBA_ADMIN = String.raw`(async () => {
+  const espera = (ms) => new Promise((res) => setTimeout(res, ms));
+  const escribir = (el, v) => { el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); };
+  const r = {};
+  localStorage.removeItem('sed-13-IF-016:admin-borrador');
+  const ev = new MouseEvent('contextmenu', { bubbles: true, cancelable: true });
+  document.querySelector('.marca-logo').dispatchEvent(ev);
+  const d = document.getElementById('admin');
+  const pestanas = () => d.querySelectorAll('.admin-pestana').length;
+  r.abre = { sinMenuDelNavegador: ev.defaultPrevented, abierto: !!d && d.open, pestanas: pestanas(), pideCrear: /todavía no tiene clave/.test(d.textContent) };
+  const clave = (v) => { escribir(d.querySelector('#admin-clave-nueva'), v); escribir(d.querySelector('#admin-clave-repetida'), v); d.querySelector('form').requestSubmit(); };
+  clave('corta');
+  r.claveCorta = d.querySelector('.admin-acceso .mensaje').textContent;
+  clave('${CLAVE_ADMIN}');
+  r.entra = pestanas();
+
+  const uvt = d.querySelector('[data-parametro="uvt"]');
+  escribir(uvt, 'abc');
+  r.errorUvt = uvt.parentElement.querySelector('.mensaje').textContent;
+  r.uvtNueva = CONFIG.uvt + 1000;
+  escribir(uvt, String(r.uvtNueva));
+  r.antes = uvt.parentElement.querySelector('.admin-antes').textContent === 'Antes: ' + CONFIG.uvt;
+
+  d.querySelector('[data-pestana="listas"]').click();
+  d.querySelector('#admin-agregar').click();
+  const celdas = d.querySelectorAll('tbody tr:first-child input[type=text]');
+  escribir(celdas[0], '  Banco Ficticio   de Prueba ');
+  r.sinCodigo = (d.querySelector('.admin-errores') || {}).textContent || '';
+  escribir(celdas[2], '9990');
+  r.conCodigo = !d.querySelector('.admin-errores');
+  r.inactivo = CATALOGOS.arl.find((a) => !CONFIG.arlActivas.includes(a.codigo)).codigo;
+  const lista = d.querySelector('#admin-lista');
+  lista.value = 'arl';
+  lista.dispatchEvent(new Event('change'));
+  escribir(d.querySelector('#admin-buscar'), r.inactivo);
+  r.filasArl = d.querySelectorAll('tbody tr').length;
+  d.querySelector('tbody tr input[type=checkbox]').click();
+
+  d.querySelector('[data-pestana="publicar"]').click();
+  r.resumen = [...d.querySelectorAll('.admin-resumen li')].map((li) => li.textContent);
+  r.versiones = [App.version, d.querySelector('#admin-version-nueva').value];
+  const fetchOriginal = window.fetch;
+  window.fetch = () => Promise.reject(new Error('sin red'));
+  d.querySelector('#admin-generar').click();
+  await espera(800);
+  window.fetch = fetchOriginal;
+  const g = Admin._sesion.generado;
+  const a = g ? Ajustes.leerDeTexto(g.html) : null;
+  r.generado = g && { version: g.version, origen: g.origen, json: g.json, esFormulario: Guardado.esFormulario(g.html), sinDatos: !Guardado.leerDeTexto(g.html),
+    ajustes: { version: a.version, config: Object.keys(a.config).sort().join(), uvt: a.config.uvt, arl: a.config.arlActivas.includes(r.inactivo),
+      listas: Object.keys(a.catalogos).join(), clave: !!a.clave,
+      banco: a.catalogos.bancos.filter((b) => b.nombre === 'Banco Ficticio de Prueba' && b.social === b.nombre && b.codigo === '9990' && b.interno === false).length },
+    descargas: d.querySelectorAll('.admin-descargas .boton').length, enlace: (d.querySelector('.admin-pasos a') || {}).href || '' };
+  r.estaCopia = CONFIG.uvt + 1000 === r.uvtNueva;
+  r.html = g && g.html;
+  Admin._descartar();
+  d.close();
+  return r;
+})()`;
+
+// El formulario generado: trae los ajustes aplicados, su versión y pide la clave.
+const PRUEBA_ADMIN_GENERADO = (inactivo) => String.raw`(async () => {
+  const espera = (ms) => new Promise((res) => setTimeout(res, ms));
+  await espera(300);
+  const escribir = (el, v) => { el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); };
+  const r = { version: App.version, pie: document.getElementById('pie-version').textContent, uvt: CONFIG.uvt, fabrica: Ajustes.fabrica().config.uvt,
+    banco: CATALOGOS.bancos.some((b) => b.nombre === 'Banco Ficticio de Prueba'), arl: CONFIG.arlActivas.includes('${inactivo}') };
+  App.elegirTramite('actualizacion');
+  App.irA('pagos');
+  App.establecer({ banco: 'Banco Ficticio de Prueba' }, 'usuario');
+  await espera(100);
+  r.codBanco = App.derivar().codBanco;
+  r.errorBanco = App.validar().errores.banco || '';
+  App.reiniciar();
+  document.querySelector('.marca-logo').dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
+  const d = document.getElementById('admin');
+  const entrar = (v) => { escribir(d.querySelector('#admin-clave'), v); d.querySelector('form').requestSubmit(); return d.querySelectorAll('.admin-pestana').length; };
+  r.pideClave = !!d.querySelector('#admin-clave') && !d.querySelector('#admin-clave-nueva');
+  r.claveMala = entrar('otra-clave-mala');
+  r.claveBuena = entrar('${CLAVE_ADMIN}');
+  d.querySelector('[data-pestana="publicar"]').click();
+  r.siguiente = d.querySelector('#admin-version-nueva').value;
+  r.sinCambios = d.querySelector('#admin-generar').disabled;
+  d.close();
+  return r;
+})()`;
+
 // Imprime a PDF (Page.printToPDF, tamaño de @page) el documento de cada caso y cuenta sus páginas.
 async function imprimirCasos(evaluar, enviar) {
   const paginas = {};
@@ -1007,8 +1122,10 @@ async function imprimirCasos(evaluar, enviar) {
   return paginas;
 }
 
-function construirCon(entrada, salida) {
-  return spawnSync(process.execPath, [path.join(RAIZ, 'tools/build.mjs'), '--entrada', entrada, '--salida', salida], { encoding: 'utf8', cwd: RAIZ });
+// --sin-ajustes: las pruebas no dependen de lo que el administrador haya publicado en el formulario de la raíz.
+function construirCon(entrada, salida, extra) {
+  return spawnSync(process.execPath, [path.join(RAIZ, 'tools/build.mjs'), '--entrada', entrada, '--salida', salida, ...(extra || ['--sin-ajustes'])],
+    { encoding: 'utf8', cwd: RAIZ });
 }
 
 function verificarHtmlConstruido(html) {
@@ -1145,6 +1262,14 @@ ${propios.map((p) => `<script src="${relativo(p)}"></script>`).join('\n')}
       'un contrato vigente llena el paso (sin reemplazar lo escrito a mano)');
     assert.deepEqual(d.secopVarios, { opciones: 3, elegido: '' }, 'con varios contratos se elige en una lista');
     assert.deepEqual(d.secopElegido, { total: '30000000', mensual: '1234', cesion: 'SI', elegido: 'CO1.PCCNTR.2' });
+    const conservado = { depNombre: 'DEPENDIENTE FICTICIO', afcEntidad: 'BANCO FICTICIO', c4Libre: true };
+    assert.deepEqual(d.c4.no, { ...conservado, valores: 'SI|||SI|SI', bloqueados: 0, subDependiente: true, subAfc: true,
+      limpio: 'DEPENDIENTE FICTICIO|BANCO FICTICIO' }, 'C4 = No: flujo normal');
+    assert.deepEqual(d.c4.si, { ...conservado, valores: '|||NO|NO', bloqueados: 5, subDependiente: false, subAfc: false, limpio: '|' },
+      'C4 = Sí: deducciones sin marcar, ahorros en No, todo bloqueado; lo diligenciado se conserva pero no sale');
+    assert.equal(d.c4.forzado, '|||NO|NO', 'con C4 = Sí no se pueden marcar por ninguna vía');
+    assert.deepEqual(d.c4.deVuelta, { ...conservado, valores: '|||NO|NO', bloqueados: 0, subDependiente: false, subAfc: false, limpio: '|' },
+      'de vuelta a No: se desbloquea; hay que volver a marcar');
     assert.equal(d.guardado.estado, 'nuevo', 'con datos y sin archivo: Sin guardar');
     assert.match(d.guardado.texto, /Sin guardar/);
     assert.deepEqual(d.copia, { conWorker: true, pasoVacio: true, datos: true, doctype: true }, 'la copia guardada es el HTML original con los datos');
@@ -1170,5 +1295,52 @@ ${propios.map((p) => `<script src="${relativo(p)}"></script>`).join('\n')}
     assert.equal(v2.guardado, 'leido', 'indica que los datos están en el archivo');
     assert.equal(v2.worker, 'blob:', 'la copia sigue leyendo PDF');
     assert.equal(v2.workerBloque, true);
+  });
+
+  test('administrador: cambia parámetros y listas y genera la versión nueva', { timeout: 240000 }, async (t) => {
+    const entrada = path.join(RAIZ, 'src/index.html');
+    const salida = path.join(TMP, 'formulario-admin.html');
+    assert.equal(construirCon(entrada, salida).status, 0);
+    if (!NAVEGADOR) return t.skip('No hay Edge/Chrome para probar en navegador');
+    const res = await enNavegador(pathToFileURL(salida).href, PRUEBA_ADMIN);
+    assert.equal(res.excepcion, undefined, JSON.stringify(res.excepcion));
+    assert.deepEqual(sinConsultaVersion(res.errores), [], 'sin errores en la consola');
+    const a = res.valor;
+    assert.deepEqual(a.abre, { sinMenuDelNavegador: true, abierto: true, pestanas: 0, pideCrear: true }, 'sin clave publicada pide crearla');
+    assert.match(a.claveCorta, /al menos 8 caracteres/);
+    assert.equal(a.entra, 4);
+    assert.match(a.errorUvt, /número entero/);
+    assert.equal(a.antes, true, 'muestra el valor anterior');
+    assert.match(a.sinCodigo, /Banco Ficticio de Prueba: falta «Código»/);
+    assert.equal(a.conCodigo, true);
+    assert.equal(a.filasArl, 1, 'el buscador encuentra el código');
+    const [actual, sugerida] = a.versiones;
+    assert.deepEqual(a.resumen, [`Valor de la UVT (pesos): ${a.uvtNueva - 1000} → ${a.uvtNueva}`, 'Códigos ARL que se pueden elegir: 38 → 39',
+      'Bancos: 76 → 77 opciones (1 agregada)', 'Clave del administrador: nueva']);
+    assert.ok(Guardado.versionMayor(sugerida, actual), 'propone la versión siguiente');
+    assert.deepEqual(a.generado, { version: sugerida, origen: 'sin-conexion', json: JSON.stringify({ version: sugerida, notas: '' }, null, 2) + '\n',
+      esFormulario: true, sinDatos: true, descargas: 3, enlace: 'https://github.com/Armitze/SED_FORMULARIO_ACTUALIZACION/upload/main',
+      ajustes: { version: sugerida, config: 'arlActivas,uvt', uvt: a.uvtNueva, arl: true, listas: 'bancos', clave: true, banco: 1 } });
+    assert.equal(a.estaCopia, true, 'el formulario abierto no cambia: los ajustes van en los archivos generados');
+
+    const generado = path.join(TMP, 'formulario-admin-generado.html');
+    fs.writeFileSync(generado, a.html);
+    const res2 = await enNavegador(pathToFileURL(generado).href, PRUEBA_ADMIN_GENERADO(a.inactivo));
+    fs.rmSync(generado, { force: true });
+    assert.equal(res2.excepcion, undefined, JSON.stringify(res2.excepcion));
+    assert.deepEqual(sinConsultaVersion(res2.errores), [], 'el generado abre sin errores');
+    assert.deepEqual(res2.valor, { version: sugerida, pie: 'Aplicación ' + sugerida, uvt: a.uvtNueva, fabrica: a.uvtNueva - 1000, banco: true, arl: true,
+      codBanco: '9990', errorBanco: '', pideClave: true, claveMala: 0, claveBuena: 4, siguiente: ajustesMod.siguienteVersion(sugerida), sinCambios: true });
+
+    // Una compilación posterior conserva los ajustes publicados (sin el número de versión del administrador).
+    const recompilado = path.join(TMP, 'formulario-admin-recompilado.html');
+    fs.writeFileSync(generado, a.html);
+    const r = construirCon(entrada, recompilado, ['--ajustes-de', generado]);
+    fs.rmSync(generado, { force: true });
+    assert.equal(r.status, 0, r.stdout + r.stderr);
+    assert.match(r.stdout, /ajustes del administrador conservados: uvt, arlActivas, bancos, clave/);
+    const conservados = ajustesMod.leerDeTexto(fs.readFileSync(recompilado, 'utf8'));
+    assert.deepEqual([conservados.version, conservados.config.uvt, conservados.catalogos.bancos.length, !!conservados.clave], [undefined, a.uvtNueva, 77, true]);
+    fs.rmSync(recompilado, { force: true });
   });
 });

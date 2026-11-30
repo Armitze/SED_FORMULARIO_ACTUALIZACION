@@ -713,6 +713,7 @@
   const colapsar = (x) => String(x == null ? '' : x).replace(/\s+/g, ' ').trim();
   const textoOVacio = (x) => (esError(x) || x === null || x === undefined ? '' : typeof x === 'number' ? numTexto(x) : String(x));
   const numeroONulo = (x) => (typeof x === 'number' && isFinite(x) ? x : null);
+  const DECIMALES_DURACION = 3;
 
   function derivados(s, hoy) {
     s = s || {};
@@ -756,8 +757,9 @@
       // Contrato
       anioContratoTexto: sinError(g('datos!F47')),
       duracionDias: duracion,                          // W46 sin redondear (null si no se puede calcular)
-      duracionDiasRedondeada: duracion === null ? null : redondear(duracion, 0),
-      duracionDiasTexto: duracion === null ? '' : formatoNumero(duracion, 2),
+      // A 3 decimales, no a entero: con esta duración se liquidan los pagos.
+      duracionDiasRedondeada: duracion === null ? null : redondear(duracion, DECIMALES_DURACION),
+      duracionDiasTexto: duracion === null ? '' : formatoNumero(duracion, DECIMALES_DURACION),
       valorSinIva: numeroONulo(g('datos!AW52')),       // AW52
       valorIva: numeroONulo(g('datos!AW53')),          // AW53
       codigoArea: textoOVacio(g('datos!H53')),
