@@ -296,6 +296,16 @@ describe('derivados', () => {
     assert.equal(cero.hipValorMensual, 750000);
   });
 
+  test('duración con fracción: 3 decimales, no un entero', () => {
+    const d = Calc.derivados(base({ valorMensual: '4300000' }), HOY_FIJO); // 30.000.000 × 30 / 4.300.000 = 209,30232…
+    assert.ok(Math.abs(d.duracionDias - 209.3023255813953) < 1e-9, 'W46 sin redondear');
+    assert.equal(d.duracionDiasRedondeada, 209.302);
+    assert.equal(d.duracionDiasTexto, '209,302');
+    const exacta = Calc.derivados(base(), HOY_FIJO);
+    assert.equal(exacta.duracionDiasRedondeada, 180);
+    assert.equal(exacta.duracionDiasTexto, '180');
+  });
+
   test('vacío: "Formulario sin diligenciar" (B57 = 4)', () => {
     const d = Calc.derivados({}, HOY_FIJO);
     assert.equal(d.puntajeValidador, 4);

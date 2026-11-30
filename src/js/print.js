@@ -273,7 +273,7 @@
       ));
 
     const duracion = numero(d.duracionDias);
-    const duracionTexto = !vacio(d.duracionDiasTexto) ? txt(d.duracionDiasTexto) : duracion === null ? '' : decimal(duracion, 2);
+    const duracionTexto = !vacio(d.duracionDiasTexto) ? txt(d.duracionDiasTexto) : duracion === null ? '' : decimal(duracion, 3);
     const contrato = seccion('DATOS DEL CONTRATO',
       fila(
         campo('No contrato', txt(s.numeroContrato), 3),

@@ -88,9 +88,25 @@ Requisitos para compilar: Node 20+ y, para regenerar catálogos, Python con `ope
 npm install
 ```
 
+### Administrador: cambiar parámetros y listas sin tocar el código
+
+Con **clic derecho sobre el logo** del formulario se abre el menú del administrador. La primera vez pide crear una clave; después la pide para entrar. Desde ahí se cambia:
+
+- **Parámetros:** UVT y su año, año gravable de las preguntas 1 y 2, tope de ingresos de la pregunta 1, rango de años del contrato, límite de cuantía para IVA, topes de deducciones, correo de radicación, enlace de envío de la creación de tercero y días de vigencia del RUT y el RIT.
+- **Listas:** bancos, tipos de cuenta, áreas funcionales, actividades RIT (con su tarifa de ICA), actividades CIIU, códigos de actividad ARL (la tabla y cuáles se pueden elegir) y parentescos sugeridos. Se agregan, corrigen y quitan opciones; las listas largas tienen buscador.
+- **Clave** del administrador.
+
+Los cambios no alteran el formulario abierto. En **Publicar** se revisa el resumen, se confirma el número de la versión nueva y se generan tres archivos: `Creacion o actualizacion de terceros.html`, su copia `formulario-13-IF-016.html` y `version.json`. Se suben al repositorio (en GitHub: *Add file → Upload files*, arrastrarlos y *Commit changes*) y los formularios ya entregados muestran el aviso de «nueva versión», igual que con una versión compilada.
+
+Cómo funciona por dentro: los cambios viajan en un bloque `ajustes-admin` dentro del HTML y `src/js/ajustes.js` los aplica sobre `CONFIG` y `CATALOGOS` al abrir; solo se guarda lo que difiere del código. `npm run build` y `npm run build:consolidador` conservan los ajustes del formulario publicado en la raíz (haz `git pull` antes de compilar), y `package.json` debe llevar una versión mayor que la última generada desde el administrador. El consolidador toma los ajustes al compilarlo: después de publicar cambios desde el administrador hay que volver a generarlo con `npm run build:consolidador`.
+
+La clave va como huella dentro del archivo: evita que un curioso entre al menú, pero no es una barrera fuerte. Lo que protege a los demás formularios es quién puede subir archivos al repositorio.
+
+Siguen en el código: tipos de documento, régimen de IVA, motivos de dependientes, países, departamentos y municipios (mueven códigos y cálculos), y lo demás de `src/js/config.js`.
+
 ### Cada año
 
-Edita `src/js/config.js`:
+Desde el administrador (arriba) o editando `src/js/config.js`:
 
 - `uvt` y `uvtAnio`: UVT vigente (celda `'Validador- Datos'!BJ2` del Excel).
 - `anioGravable`: año de las preguntas C1 y C2.

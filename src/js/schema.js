@@ -210,7 +210,9 @@
       excel: { hoja: 'deducciones', celda: 'U22', tipo: 'numero' } },
     // En el Excel W22 es texto libre (sin lista): se sugieren los parentescos del instructivo, pero se acepta cualquiera.
     depParentesco: { step: 'retencion', grupo: 'Dependiente', label: 'Parentesco', type: 'upper', visible: si('dedDependientes'), required: si('dedDependientes'),
-      sugerencias: ['HIJO', 'HIJA', 'CÓNYUGE', 'COMPAÑERO PERMANENTE', 'COMPAÑERA PERMANENTE', 'PADRE', 'MADRE', 'HERMANO', 'HERMANA', 'OTRO DEPENDIENTE'],
+      // El administrador puede cambiar la lista (ajustes.js la deja en CATALOGOS.parentescosSugeridos).
+      sugerencias: (window.CATALOGOS && window.CATALOGOS.parentescosSugeridos)
+        || ['HIJO', 'HIJA', 'CÓNYUGE', 'COMPAÑERO PERMANENTE', 'COMPAÑERA PERMANENTE', 'PADRE', 'MADRE', 'HERMANO', 'HERMANA', 'OTRO DEPENDIENTE'],
       ayuda: 'Por ejemplo: hijo, hija, cónyuge, padre o madre.',
       excel: { hoja: 'deducciones', celda: 'W22', tipo: 'texto' } },
     depMotivo: { step: 'retencion', grupo: 'Dependiente', label: 'Motivo de la solicitud', type: 'select', opciones: 'motivosDependientes', visible: si('dedDependientes'), required: si('dedDependientes'), ancho: 'full',

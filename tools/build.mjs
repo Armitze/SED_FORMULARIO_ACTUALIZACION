@@ -14,11 +14,16 @@
 //     window.BUILD_INFO, window.PLANTILLA_XLSX_B64 (Excel original en base64),
 //     window.LOGO_SRC (data URI) y window.PDFJS_WORKER_SRC (Blob URL creada en tiempo de ejecución
 //     a partir del código del worker de pdf.js, que va en un <script type="text/plain">).
+// - Conserva los ajustes del administrador (UVT, listas, clave…) que trae el formulario ya publicado en la
+//   raíz: van en el bloque «ajustes-admin» (src/js/ajustes.js). La versión de package.json debe ser mayor
+//   que la última que se generó desde el administrador.
 import fs from 'node:fs';
 import path from 'node:path';
+import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const Ajustes = createRequire(import.meta.url)(path.join(RAIZ, 'src', 'js', 'ajustes.js'));
 const SALIDA = path.join(RAIZ, 'Creacion o actualizacion de terceros.html');
 const SALIDA_ANTERIOR = path.join(RAIZ, 'formulario-13-IF-016.html');
 
@@ -32,6 +37,9 @@ function leerArgs(argv) {
     else if (a === '--salida' || a === '-o') r.salida = path.resolve(argv[++i]);
     else if (a === '--plantilla') r.plantilla = path.resolve(argv[++i]);
     else if (a === '--logo') r.logo = path.resolve(argv[++i]);
+    // Ajustes del administrador: tomarlos de otro formulario, o no conservar ninguno.
+    else if (a === '--ajustes-de') r.ajustesDe = path.resolve(argv[++i]);
+    else if (a === '--sin-ajustes') r.sinAjustes = true;
     else if (a === '--ayuda' || a === '--help' || a === '-h') r.ayuda = true;
     else throw new Error('Argumento desconocido: ' + a);
   }
@@ -116,6 +124,11 @@ function buscarPlantilla() {
 
 function leerVersion() {
   try { return JSON.parse(fs.readFileSync(path.join(RAIZ, 'package.json'), 'utf8')).version || '0.0.0'; } catch (e) { return '0.0.0'; }
+}
+
+/** Ajustes del administrador que trae el formulario publicado (o null). */
+function ajustesPublicados(ruta) {
+  try { return Ajustes.leerDeTexto(fs.readFileSync(ruta, 'utf8')); } catch (e) { return null; }
 }
 
 // ───────────────────────── Construcción ─────────────────────────
@@ -288,9 +301,24 @@ window.LOGO_SRC = ${JSON.stringify(logo)};
   if (/^\s*<!doctype[^>]*>/i.test(html)) html = html.replace(/^\s*<!doctype[^>]*>\s*/i, (m) => m.trimEnd() + '\n' + marca);
   else html = marca + html;
 
+  // Ajustes del administrador: se conservan los del formulario publicado. Su número de versión no pasa:
+  // esta compilación lleva el de package.json, que debe ser mayor.
+  let ajustes = null;
+  if (!opciones.sinAjustes && Ajustes.tieneBloque(html)) {
+    const publicados = ajustesPublicados(opciones.ajustesDe || SALIDA);
+    if (publicados) {
+      if (path.resolve(salida) === SALIDA && publicados.version && !Ajustes.versionMayor(version, publicados.version)) {
+        throw new Error(`La versión de package.json (${version}) debe ser mayor que la ${publicados.version}, generada desde el administrador. Súbela y vuelve a compilar.`);
+      }
+      const { version: v, fecha: f, notas: n, ...resto } = publicados;
+      ajustes = Object.keys(resto).length ? resto : null;
+      html = Ajustes.html(html, ajustes);
+    }
+  }
+
   fs.mkdirSync(path.dirname(salida), { recursive: true });
   fs.writeFileSync(salida, html, 'utf8');
-  return { salida, bytes: Buffer.byteLength(html), ...informe, worker: workerPdf ? rel(workerPdf) : null, plantilla: rel(rutaPlantilla) };
+  return { salida, bytes: Buffer.byteLength(html), ...informe, worker: workerPdf ? rel(workerPdf) : null, plantilla: rel(rutaPlantilla), ajustes };
 }
 
 /**
@@ -323,6 +351,10 @@ if (esPrincipal) {
     console.log(`version.json: ${v.version}${v.notas ? ' · ' + v.notas : ''}`);
     console.log(`Listo: ${path.relative(process.cwd(), r.salida) || r.salida} (${(r.bytes / 1024 / 1024).toFixed(2)} MB)`);
     console.log(`  estilos: ${r.estilos.length} · scripts: ${r.scripts.length} · imágenes: ${r.imagenes.length} · worker pdf.js: ${r.worker || 'no'} · plantilla: ${r.plantilla}`);
+    if (r.ajustes) {
+      const partes = [...Object.keys(r.ajustes.config || {}), ...Object.keys(r.ajustes.catalogos || {}), r.ajustes.clave ? 'clave' : ''].filter(Boolean);
+      console.log(`  ajustes del administrador conservados: ${partes.join(', ')}`);
+    }
   } catch (e) {
     console.error('Error en el build: ' + e.message);
     process.exit(1);

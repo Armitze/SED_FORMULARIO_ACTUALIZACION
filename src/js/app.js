@@ -13,7 +13,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '1.2.14';
+  const VERSION = '1.2.15';
   const MAX_OPCIONES_COMBO = 50;
 
   const SCHEMA = window.SCHEMA;
@@ -281,7 +281,9 @@
     if (dias === '' || dias == null || !isFinite(Number(dias))) {
       dias = (Number(s.valorTotal) * 30) / Number(s.valorMensual);
     }
-    return plural(Math.round(Number(dias)), 'día', 'días');
+    // Con 3 decimales, igual que en el PDF y en el consolidado.
+    const n = Math.round(Number(dias) * 1000) / 1000;
+    return fmtDecimal(n) + ' ' + (n === 1 ? 'día' : 'días');
   }
 
   function limpiarAnexos(t) {
@@ -746,6 +748,7 @@
     estado.s = s;
     estado.meta = meta;
     estado.soportes = S ? S.normalizar(datos && datos.soportes) : {};
+    aplicarBloqueoC4(); // un archivo de una versión anterior pudo guardarse con C4 = Sí y deducciones marcadas
     marcarVistosDeVisitados();
     return usados;
   }
@@ -1127,6 +1130,23 @@
       s.municipio = '';
       delete estado.meta.fuentes.municipio;
       sincronizar('municipio');
+    }
+    if (id === 'c4' || id in BLOQUEADOS_POR_C4) aplicarBloqueoC4();
+  }
+
+  // C4 = Sí (resta costos y gastos): de ahí hacia abajo no se diligencia nada. Las deducciones quedan sin
+  // marcar y los ahorros en «No» (el formato exige una X); los controles se bloquean en bloquearPorC4().
+  const BLOQUEADOS_POR_C4 = { dedDependientes: '', dedHipotecario: '', dedSaludNoPos: '', afc: 'NO', pensionesVoluntarias: 'NO' };
+
+  /** Deja las deducciones y los ahorros en su valor bloqueado. Lo ya diligenciado se conserva oculto, por si C4 vuelve a No. */
+  function aplicarBloqueoC4() {
+    if (estado.s.c4 !== 'SI') return;
+    for (const [id, valor] of Object.entries(BLOQUEADOS_POR_C4)) {
+      if (!CAMPOS[id] || estado.s[id] === valor) continue;
+      estado.s[id] = valor;
+      delete estado.meta.fuentes[id];
+      delete estado.meta.conflictos[id];
+      sincronizar(id);
     }
   }
 
@@ -2776,7 +2796,8 @@
     }
 
     bloquearFijosDelRut();
-    const actualizaRut = ' Si cambió, actualiza tu RUT y cárgalo de nuevo.';
+    bloquearPorC4();
+    const actualizaRut =' Si cambió, actualiza tu RUT y cárgalo de nuevo.';
 
     // C3 leído del RUT (responsabilidad 47): queda fijo y la nota reemplaza la ayuda general.
     if (sesion.controles.c3) {
@@ -2809,6 +2830,17 @@
       const fijo = fijadoPorRut(id);
       c.cont.classList.toggle('campo-fijo', fijo);
       c.cont.querySelectorAll('select, input').forEach((el) => { el.disabled = fijo; });
+    }
+  }
+
+  /** Con C4 = Sí las deducciones y los ahorros se ven, pero no se pueden marcar ni responder. */
+  function bloquearPorC4() {
+    const bloqueado = estado.s.c4 === 'SI';
+    for (const id of Object.keys(BLOQUEADOS_POR_C4)) {
+      const c = sesion.controles[id];
+      if (!c) continue;
+      c.cont.classList.toggle('campo-bloqueado', bloqueado);
+      c.cont.querySelectorAll('input').forEach((el) => { el.disabled = bloqueado; });
     }
   }
 
@@ -4135,8 +4167,13 @@
       const fecha = construido && !isNaN(construido)
         ? ' (' + String(construido.getDate()).padStart(2, '0') + '/' + String(construido.getMonth() + 1).padStart(2, '0') + '/' + construido.getFullYear() + ')'
         : '';
-      version.textContent = 'Aplicación ' + ((info && info.version) || VERSION) + fecha;
+      // Una versión generada desde el administrador lleva su propio número (y no la fecha de la compilación).
+      const propia = (info && info.version) || VERSION;
+      version.textContent = 'Aplicación ' + versionActual() + (versionActual() === propia ? fecha : '');
     }
+
+    // Menú oculto del administrador: clic derecho sobre el logo (admin.js).
+    if (window.Admin) window.Admin.conectar(document.querySelector('.marca-logo'));
 
     const reiniciarBtn = document.getElementById('btn-reiniciar');
     if (reiniciarBtn) reiniciarBtn.addEventListener('click', reiniciarConConfirmacion);
@@ -4216,7 +4253,11 @@
   // Si este formulario ya se guarda en un archivo (Chrome/Edge), se reemplaza ese archivo y se recarga;
   // si no, se descarga la versión nueva con los datos. Sin internet no pasa nada.
 
-  const versionActual = () => (window.BUILD_INFO && window.BUILD_INFO.version) || VERSION;
+  // La del código o, si es mayor, la de los ajustes del administrador (ajustes.js).
+  function versionActual() {
+    const codigo = (window.BUILD_INFO && window.BUILD_INFO.version) || VERSION;
+    return window.Ajustes ? window.Ajustes.versionEfectiva(codigo) : codigo;
+  }
   let actualizando = false;
 
   async function traer(url, comoTexto) {
@@ -4312,7 +4353,7 @@
   }
 
   window.App = {
-    version: VERSION,
+    get version() { return versionActual(); },
     /** Copia del estado actual: { s, meta }. */
     obtenerEstado: () => ({ s: { ...estado.s }, meta: JSON.parse(JSON.stringify(estado.meta)) }),
     /** Asigna valores { idCampo: valor }; origen opcional 'RUT' | 'RIT' | 'Sugerido' | 'auto'. */

@@ -1,4 +1,4 @@
 {
-  "version": "1.2.14",
-  "notas": "Creación de tercero: ahora adjuntas cédula, RUT y certificación bancaria, y se envían a la nueva carpeta de Crear Terceros. También verás un aviso mientras consultamos SECOP II."
+  "version": "1.2.15",
+  "notas": "La duración del contrato ahora se muestra con tres decimales. Si respondes Sí a la pregunta 4 (costos y gastos), las deducciones y los aportes a AFC y pensiones voluntarias quedan bloqueados."
 }
