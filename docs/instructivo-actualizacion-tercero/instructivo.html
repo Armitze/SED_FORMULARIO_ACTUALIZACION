@@ -21,6 +21,8 @@
   h1, h2 { font-family: Georgia, "Times New Roman", serif; font-weight: 400; color: #111827; }
   h1 { font-size: 26pt; margin: 0 0 6pt; line-height: 1.15; }
   h2 { font-size: 17pt; margin: 20pt 0 4pt; break-after: avoid; }
+  h3 { font: 600 11.5pt "Segoe UI", Arial, sans-serif; color: #111827; margin: 10pt 0 3pt; break-after: avoid; }
+  .reglas li { break-inside: avoid; }
   p { margin: 0 0 8pt; }
   ul, ol { margin: 0 0 8pt; padding-left: 20pt; }
   li { margin: 2pt 0; }
@@ -50,6 +52,56 @@
 </ul>
 <p class="nota">Las imágenes de este instructivo usan datos ficticios.</p>
 
+<section class="reglas">
+  <h2>Reglas que debes tener en cuenta</h2>
+  <p>El formulario revisa estas reglas mientras lo diligencias. Si algo no las cumple, te lo dice junto al campo y lo deja como pendiente.</p>
+
+  <h3>RUT y RIT</h3>
+  <ul>
+    <li><b>Máximo 60 días.</b> El RUT y el RIT deben haberse descargado hace 60 días o menos. Con uno más antiguo el formulario no deja continuar: descárgalo de nuevo.</li>
+    <li>Deben ser los <b>PDF originales</b> de la DIAN y de la Secretaría Distrital de Hacienda. No sirven fotos ni escaneos.</li>
+    <li>Los dos deben ser <b>tuyos</b>: el RIT debe corresponder a la misma persona del RUT.</li>
+    <li>El <b>régimen de IVA</b>, la <b>actividad económica</b> y la respuesta sobre el <b>Régimen SIMPLE</b> salen de esos documentos. Si no corresponden, actualiza el RUT o el RIT en la entidad y cárgalo de nuevo.</li>
+  </ul>
+
+  <h3>Archivos adjuntos</h3>
+  <ul>
+    <li>La certificación bancaria y los certificados van en <b>PDF, JPG o PNG</b>, sin contraseña.</li>
+    <li>Cada archivo puede pesar hasta <b>4 MB</b>, y entre todos hasta <b>16 MB</b>.</li>
+  </ul>
+
+  <h3>Tus datos y tu cuenta</h3>
+  <ul>
+    <li>El <b>NIT</b> va sin dígito de verificación, y tu <b>número de identificación</b> debe ser igual al NIT.</li>
+    <li>La <b>dirección</b> debe ser la misma del RUT.</li>
+    <li>El <b>celular</b> tiene 10 dígitos. Si no tienes teléfono fijo, escribe <b>0</b> en ese campo.</li>
+    <li>El <b>número de cuenta</b> lleva solo números, máximo 16, y la sucursal máximo 16 letras. En Daviplata, el número de cuenta es tu celular.</li>
+    <li>La <b>certificación bancaria</b> es obligatoria y debe estar a tu nombre, con el mismo número y tipo de cuenta que escribiste.</li>
+  </ul>
+
+  <h3>Contrato</h3>
+  <ul>
+    <li>El <b>número de contrato</b> es solo el número (por ejemplo 1234), sin letras ni guiones.</li>
+    <li>El <b>valor mensual</b> no puede ser mayor que el valor total.</li>
+    <li>La <b>fecha de terminación</b> no puede ser anterior al acta de inicio.</li>
+    <li>La <b>fecha del CRP</b> no puede ser posterior al acta de inicio, salvo que el contrato haya sido cedido.</li>
+  </ul>
+
+  <h3>Retención y deducciones</h3>
+  <ul>
+    <li>Las <b>cuatro preguntas</b> y las de AFC y pensiones voluntarias son obligatorias.</li>
+    <li>Si respondes <b>Sí a la pregunta 4</b> (costos y gastos), no puedes pedir deducciones ni registrar aportes a AFC o pensiones voluntarias.</li>
+    <li>Cada <b>deducción</b> que marques exige sus datos y su certificado adjunto. Por hijos menores de 18 años, o de 18 a 23 que estudian, no se pide certificado.</li>
+    <li>Los certificados de <b>salud</b> y de <b>intereses de vivienda</b> deben tener corte al 31 de diciembre del año que indica el formulario.</li>
+  </ul>
+
+  <h3>Firma</h3>
+  <ul>
+    <li>Firmas en el mismo formulario, marcando dos casillas: <b>no se imprime ni se firma a mano</b>.</li>
+    <li>Si cambias cualquier dato después de firmar, la firma deja de valer y debes marcar las casillas otra vez.</li>
+  </ul>
+</section>
+
 <section class="paso">
   <h2>1. Elige el trámite</h2>
   <p>Abre el archivo <code>Creacion o actualizacion de terceros.html</code> y pulsa <b>Actualización de tercero</b>.</p>
@@ -64,7 +116,7 @@
     <li><b>RUT:</b> DIAN → MUISCA → <i>Copia del RUT</i>.</li>
     <li><b>RIT:</b> Oficina Virtual de la Secretaría Distrital de Hacienda → <i>Mi RIT</i> → <i>Certificado RIT</i>.</li>
   </ul>
-  <p>Deben ser los PDF que descargas de esos portales (no fotos ni escaneos) y tener máximo 60 días de impresos.</p>
+  <p class="aviso">Deben ser los PDF que descargas de esos portales (no fotos ni escaneos) y tener <b>máximo 60 días</b> de descargados. Si tienen más, el formulario no deja continuar.</p>
   <figure class="media"><img src="img/2-documentos.png" alt="Paso Documentos con los recuadros «Tu RUT» y «Tu RIT» marcados"></figure>
   </div>
   <div class="junto">
@@ -136,7 +188,7 @@
 
 <section class="paso">
   <h2>10. Envía tu PDF</h2>
-  <p>Envía el PDF a tu operativo o a tu jefe de área, quien lo remite a <code>actualizarterceros@educacionbogota.gov.co</code>.</p>
+  <p>Envía el PDF a tu operativo o a tu jefe de área.</p>
   <p class="nota">Si al abrir el formulario aparece el aviso «Hay una nueva versión», pulsa <b>Actualizar</b>: tus datos se conservan.</p>
 </section>
 
