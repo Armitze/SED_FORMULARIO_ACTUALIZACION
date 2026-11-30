@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Instructivo: administrador del formulario</title>
+<!--
+  Fuente del PDF «Instructivo administrador.pdf» (raíz del repositorio).
+  Pantallazos tomados de la aplicación con valores de ejemplo y una clave ficticia (img/). Para regenerar el PDF:
+  msedge --headless --no-pdf-header-footer --print-to-pdf="Instructivo administrador.pdf" docs/instructivo-administrador/instructivo.html
+-->
+<style>
+  @page {
+    size: letter;
+    margin: 18mm 20mm 18mm 20mm;
+    @top-left { content: "Instructivo: administrador del formulario"; font: 8pt "Segoe UI", Arial, sans-serif; color: #6b7280; }
+    @bottom-right { content: "Página " counter(page) " de " counter(pages); font: 8pt "Segoe UI", Arial, sans-serif; color: #6b7280; }
+  }
+  :root { --texto: #1f2937; --suave: #4b5563; --rojo: #d0161b; --borde: #e5e7eb; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font: 11.5pt/1.5 "Segoe UI", Arial, sans-serif; color: var(--texto); margin: 0; }
+  h1, h2 { font-family: Georgia, "Times New Roman", serif; font-weight: 400; color: #111827; }
+  h1 { font-size: 26pt; margin: 0 0 6pt; line-height: 1.15; }
+  h2 { font-size: 17pt; margin: 20pt 0 4pt; break-after: avoid; }
+  p { margin: 0 0 8pt; }
+  ul, ol { margin: 0 0 8pt; padding-left: 20pt; }
+  li { margin: 2pt 0; }
+  code { font: 10pt Consolas, "Courier New", monospace; background: #f3f4f6; padding: 1pt 4pt; border-radius: 3pt; }
+  /* Cada paso va entero en una hoja (título, texto e imagen juntos); los largos se parten por bloques .junto. */
+  .paso, .junto, .aviso { break-inside: avoid; }
+  .paso.largo { break-inside: auto; }
+  .nueva-pagina { break-before: page; }
+  figure { margin: 8pt 0 12pt; break-inside: avoid; }
+  figure img { display: block; box-sizing: border-box; max-width: 100%; width: 82%; border: 1px solid var(--borde); border-radius: 4pt; }
+  figure.media img { width: 66%; }
+  figure.angosta img { width: 56%; }
+  figure.ancha img { width: 100%; }
+  figcaption, .nota { font-size: 10pt; color: var(--suave); font-style: italic; margin-top: 4pt; }
+  .aviso { border-left: 3pt solid #1e3a8a; background: #eef2fb; padding: 6pt 10pt; margin: 8pt 0; border-radius: 0 4pt 4pt 0; }
+</style>
+</head>
+<body>
+
+<h1>Instructivo: administrador del formulario</h1>
+<p>El menú del administrador permite cambiar la UVT, los demás parámetros y las listas desplegables del formulario <b>sin tocar el código</b>, y publicar esos cambios para todos los contratistas. Necesitas:</p>
+<ul>
+  <li><b>Chrome</b> o <b>Edge</b>, con conexión a internet.</li>
+  <li>La <b>clave del administrador</b>.</li>
+  <li>Una cuenta de <b>GitHub</b> con permiso para subir archivos al repositorio del formulario.</li>
+</ul>
+<p class="aviso">Nada cambia para los contratistas, ni en el formulario que tienes abierto, hasta que publiques la versión nueva (pasos 5 a 7).</p>
+<p class="nota">Las imágenes de este instructivo usan valores de ejemplo.</p>
+
+<section class="paso">
+  <h2>1. Abre el menú del administrador</h2>
+  <p>Abre el formulario <code>Creacion o actualizacion de terceros.html</code> en su versión más reciente y haz <b>clic derecho sobre el logo</b>.</p>
+  <figure class="media"><img src="img/1-logo.png" alt="Pantalla inicial del formulario con el logo marcado"></figure>
+  <p>Escribe la clave del administrador y pulsa <b>Entrar</b>.</p>
+  <figure class="media"><img src="img/1-clave.png" alt="Cuadro «Administrador» que pide la clave"></figure>
+  <p class="nota">Si el formulario muestra el aviso «Hay una nueva versión», actualízalo antes de entrar al menú.</p>
+</section>
+
+<section class="paso">
+  <h2>2. Cambia los parámetros</h2>
+  <p>En la pestaña <b>Parámetros</b> escribe el valor nuevo en el campo que quieras cambiar. Debajo aparece el valor anterior («Antes: …»); si el valor no sirve, el campo lo dice en rojo.</p>
+  <figure class="media"><img src="img/2-parametros.png" alt="Pestaña Parámetros con la UVT y su año cambiados y marcados"></figure>
+  <ul>
+    <li><b>UVT:</b> el valor en pesos, sin decimales, y el año al que corresponde.</li>
+    <li><b>Parámetros anuales:</b> año gravable de las preguntas 1 y 2, tope de ingresos de la pregunta 1, rango de años del contrato y límite de cuantía para IVA.</li>
+    <li><b>Topes de deducciones:</b> dependientes, salud no POS e intereses de crédito hipotecario.</li>
+    <li><b>Datos de operación:</b> correo de radicación, enlace de envío de la creación de tercero y días de vigencia del RUT y el RIT.</li>
+  </ul>
+</section>
+
+<section class="paso largo">
+  <div class="junto">
+  <h2>3. Cambia las listas</h2>
+  <p>En la pestaña <b>Listas</b> elige la lista: bancos, tipos de cuenta, áreas funcionales, actividades RIT (con su tarifa de ICA), actividades CIIU, códigos de actividad ARL o parentescos sugeridos.</p>
+  <ul>
+    <li><b>Agregar:</b> pulsa el botón <b>Agregar</b> y llena la fila nueva, que aparece arriba resaltada.</li>
+    <li><b>Corregir:</b> escribe sobre el dato. Usa el buscador para encontrar la opción en las listas largas.</li>
+    <li><b>Quitar:</b> pulsa <b>Quitar</b> en la fila.</li>
+  </ul>
+  <figure><img src="img/3-listas-bancos.png" alt="Pestaña Listas en la lista de bancos, con una fila nueva y el selector de lista y el botón Agregar marcados"></figure>
+  </div>
+  <div class="junto">
+  <p>En los <b>códigos de actividad ARL</b>, la casilla <b>Se puede elegir</b> decide cuáles se ofrecen al contratista. Los que ya se pueden elegir aparecen primero.</p>
+  <figure><img src="img/3-listas-arl.png" alt="Lista de códigos de actividad ARL con el buscador marcado y la columna «Se puede elegir»"></figure>
+  <p class="nota">Si te equivocas, «Deshacer los cambios de esta lista» (debajo de la tabla) la deja como estaba.</p>
+  </div>
+</section>
+
+<section class="paso">
+  <h2>4. Cambia la clave (opcional)</h2>
+  <p>En la pestaña <b>Clave</b> escribe la clave nueva dos veces (mínimo 8 caracteres) y pulsa <b>Cambiar clave</b>. La clave nueva empieza a servir cuando publiques la versión; hasta entonces sigue la anterior.</p>
+  <figure class="media"><img src="img/4-clave.png" alt="Pestaña Clave con los campos para escribir la clave nueva"></figure>
+</section>
+
+<section class="paso">
+  <h2>5. Revisa y genera la versión</h2>
+  <p>En la pestaña <b>Publicar</b> revisa la lista de <b>Cambios de esta versión</b>. Si algo impide publicar, aparece en rojo: corrígelo en su pestaña.</p>
+  <ul>
+    <li><b>Versión nueva:</b> el formulario propone la siguiente. Déjala así, salvo que te indiquen otra.</li>
+    <li><b>Nota para el contratista:</b> una frase corta que verá junto al aviso de nueva versión.</li>
+  </ul>
+  <p>Pulsa <b>Generar archivos de la versión</b>.</p>
+  <figure class="media"><img src="img/5-publicar.png" alt="Pestaña Publicar con el resumen de cambios, la versión nueva, la nota y el botón Generar marcado"></figure>
+</section>
+
+<section class="paso">
+  <h2>6. Descarga los tres archivos</h2>
+  <p>Descarga los tres archivos con sus botones. Quedan en tu carpeta de <b>Descargas</b>:</p>
+  <ul>
+    <li><code>Creacion o actualizacion de terceros.html</code></li>
+    <li><code>formulario-13-IF-016.html</code></li>
+    <li><code>version.json</code></li>
+  </ul>
+  <figure><img src="img/6-archivos.png" alt="Botones para descargar los tres archivos de la versión y los pasos para subirlos"></figure>
+  <p>Antes de publicar, abre el formulario descargado y comprueba que tus cambios se vean bien.</p>
+  <p class="aviso">Si el menú no puede descargar el formulario publicado, te pide <b>elegir el archivo del formulario</b>. Elige el formulario en limpio de la versión vigente, descargado del repositorio (no uno guardado con datos).</p>
+</section>
+
+<section class="paso">
+  <h2>7. Sube los archivos a GitHub</h2>
+  <ol>
+    <li>Pulsa el enlace <b>página para subir archivos</b> del menú (o entra al repositorio y elige <i>Add file</i> → <i>Upload files</i>). Inicia sesión si te lo pide.</li>
+    <li>Arrastra los <b>tres archivos</b> a la página. Deben conservar su nombre exacto: si tu equipo los descargó como «(1)», bórralos y descárgalos de nuevo.</li>
+    <li>Pulsa <b>Commit changes</b>, directamente sobre la rama <code>main</code>.</li>
+  </ol>
+</section>
+
+<section class="paso">
+  <h2>8. Comprueba el aviso</h2>
+  <p>En unos minutos, quien abra un formulario anterior con internet verá el aviso de nueva versión. Al pulsar <b>Actualizar</b>, sus datos se conservan.</p>
+  <figure><img src="img/7-aviso.png" alt="Aviso «Hay una nueva versión del formulario» con el botón Actualizar marcado"></figure>
+</section>
+
+<section class="paso">
+  <h2>Ten en cuenta</h2>
+  <ul>
+    <li><b>Puedes cerrar el menú y seguir después:</b> tus cambios sin publicar quedan guardados en ese navegador. «Descartar todos los cambios», en la pestaña Publicar, los borra.</li>
+    <li><b>Una versión a la vez:</b> si alguien publicó una versión mientras hacías cambios, el menú te lo dice. Actualiza el formulario y vuelve a hacerlos.</li>
+    <li><b>Consolidador de Tesorería:</b> no se actualiza con estos archivos. Después de publicar, avisa a quien mantiene el código para que lo genere de nuevo.</li>
+    <li><b>Lo que sigue en el código:</b> tipos de documento, régimen de IVA, motivos de dependientes, países, departamentos y municipios.</li>
+    <li><b>Si olvidas la clave,</b> solo la puede restablecer quien mantiene el código.</li>
+  </ul>
+</section>
+
+</body>
+</html>

@@ -13,7 +13,7 @@
 (function () {
   'use strict';
 
-  const VERSION = '1.2.18';
+  const VERSION = '1.2.19';
   const MAX_OPCIONES_COMBO = 50;
 
   const SCHEMA = window.SCHEMA;
@@ -2525,7 +2525,7 @@
     return h('section', { class: 'grupo', 'aria-labelledby': 'rev-soportes' },
       h('h3', { class: 'grupo-titulo', id: 'rev-soportes' }, 'Soportes adjuntos'),
       h('p', { class: 'grupo-intro' }, enElPdf
-        ? 'Quedan guardados en este archivo y van dentro del PDF para firmar, en este orden, después del formato.'
+        ? 'Quedan guardados en este archivo y van dentro de tu PDF, en este orden, después del formato.'
         : 'Quedan guardados en este archivo. Descárgalos para enviarlos junto con el PDF firmado.'),
       h('ul', { class: 'soportes-lista soportes-lista--revision' }, claves.flatMap((c) => estado.soportes[c].map((item) =>
         h('li', { class: 'soporte' },
@@ -3016,21 +3016,22 @@
         break;
       case 'error': {
         // Si había un documento leído antes, se dice que sigue en uso: un error nuevo no borra nada.
-        zona.append(h('span', { class: 'zona-icono', html: svgIcono('alerta') }), titulo,
+        // agregarHijos y no zona.append: append escribe la palabra «null» donde recibe un null.
+        agregarHijos(zona, [h('span', { class: 'zona-icono', html: svgIcono('alerta') }), titulo,
           h('span', { class: 'zona-error' }, z.mensaje || 'No pudimos leer este archivo.'),
           doc ? h('span', { class: 'zona-sub' }, 'Seguimos usando los datos de tu ' + tipo + ' anterior.') : null,
-          h('span', { class: 'zona-accion' }, 'Intentar con otro archivo'));
+          h('span', { class: 'zona-accion' }, 'Intentar con otro archivo')]);
         break;
       }
       default:
         // Tras intentar avanzar sin él, la zona vacía se marca como pendiente.
         if (sesion.vistos.has('documento:' + tipo)) zona.dataset.estado = 'falta';
-        zona.append(h('span', { class: 'zona-icono', html: svgIcono('subir') }), titulo,
+        agregarHijos(zona, [h('span', { class: 'zona-icono', html: svgIcono('subir') }), titulo,
           h('span', { class: 'zona-sub' }, info.nombre, h('br'), info.entidad),
           zona.dataset.estado === 'falta' ? h('span', { class: 'zona-error' }, 'Obligatorio: cárgalo para continuar.') : null,
           h('span', { class: 'zona-accion' },
             h('span', { class: 'solo-escritorio' }, 'Arrastra el PDF aquí o ', h('u', null, 'búscalo en tu equipo')),
-            h('span', { class: 'solo-tactil' }, h('u', null, 'Elegir el PDF'))));
+            h('span', { class: 'solo-tactil' }, h('u', null, 'Elegir el PDF')))]);
     }
     zona.removeAttribute('aria-busy');
   }
@@ -3727,17 +3728,21 @@
     // Primero se verifica (resumen), después se firma y se descarga.
     cuerpo.append(construirResumenDatos(completo));
 
+    // El PDF se firma aquí mismo (casillas de «Autorización y firma»): no se descarga «para firmar».
     const liFirma = h('li');
+    const botonPdf = h('button', { type: 'button', class: 'boton boton--primario boton--grande', onclick: () => descargarPdf(botonPdf) },
+      icono('firma'), h('span'));
     const pintarQueSigue = () => {
       liFirma.textContent = firmaVigente()
         ? 'Tu PDF ya sale firmado electrónicamente: no tienes que imprimirlo ni firmarlo a mano.'
-        : 'Firma el formulario aquí arriba para que el PDF salga firmado electrónicamente (o fírmalo a mano en la primera hoja).';
+        : 'Marca las dos casillas de «Autorización y firma», aquí arriba: tu PDF sale firmado electrónicamente y no tienes que imprimirlo.';
+      // El texto del botón se busca cada vez: ocupado() lo reemplaza mientras se prepara el PDF.
+      const etiqueta = botonPdf.disabled ? null : botonPdf.querySelector('span');
+      if (etiqueta) etiqueta.textContent = firmaVigente() ? 'Descargar PDF firmado' : 'Descargar PDF';
     };
     pintarQueSigue();
     cuerpo.append(construirFirma(d, pintarQueSigue));
 
-    const botonPdf = h('button', { type: 'button', class: 'boton boton--primario boton--grande', onclick: () => descargarPdf(botonPdf) },
-      icono('firma'), h('span', null, 'Descargar PDF para firmar'));
     // Botón de Excel oculto por ahora; descargarExcel() se conserva para reactivarlo.
     const I = window.Imprimir;
     const pdfDirecto = !!I && typeof I.puedeGenerarPdf === 'function' && I.puedeGenerarPdf();
