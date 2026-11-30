@@ -311,6 +311,8 @@ window.LOGO_SRC = ${JSON.stringify(logo)};
         throw new Error(`La versión de package.json (${version}) debe ser mayor que la ${publicados.version}, generada desde el administrador. Súbela y vuelve a compilar.`);
       }
       const { version: v, fecha: f, notas: n, ...resto } = publicados;
+      // La clave solo le sirve a la página que tiene el menú del administrador (el consolidador no lo tiene).
+      if (!informe.scripts.some((s) => /(^|\/)admin\.js$/.test(s))) delete resto.clave;
       ajustes = Object.keys(resto).length ? resto : null;
       html = Ajustes.html(html, ajustes);
     }

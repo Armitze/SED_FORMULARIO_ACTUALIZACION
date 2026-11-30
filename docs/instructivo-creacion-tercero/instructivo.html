@@ -26,29 +26,16 @@
   li { margin: 2pt 0; }
   code { font: 10pt Consolas, "Courier New", monospace; background: #f3f4f6; padding: 1pt 4pt; border-radius: 3pt; }
   .paso { break-inside: auto; }
+  /* El paso de la evidencia empieza en hoja nueva: así el texto y su pantallazo quedan juntos. */
+  .nueva-pagina { break-before: page; }
   figure { margin: 8pt 0 12pt; break-inside: avoid; }
   figure img { display: block; box-sizing: border-box; max-width: 100%; width: 82%; border: 1px solid var(--borde); border-radius: 4pt; }
   figure.media img { width: 66%; }
   figure.angosta img { width: 60%; }
+  figure.evidencia img { width: 74%; }
   figcaption, .nota { font-size: 10pt; color: var(--suave); font-style: italic; margin-top: 4pt; }
   .aviso { border-left: 3pt solid #1e3a8a; background: #eef2fb; padding: 6pt 10pt; margin: 8pt 0; border-radius: 0 4pt 4pt 0; }
 
-  /* Ilustración del paso 5 (no es una captura: la carga real no se hizo para no subir archivos de prueba). */
-  .ilus { display: flex; border: 1px solid var(--borde); border-radius: 4pt; overflow: hidden; background: #f0f0f0; font-family: "Segoe UI", Arial, sans-serif; }
-  .ilus .izq { flex: 1; padding: 16pt; display: flex; align-items: center; justify-content: center; }
-  .ilus .hoja { background: #fff; border: 1px solid #ddd; width: 100%; max-width: 210pt; padding: 26pt 14pt; text-align: center; }
-  .ilus .check { width: 34pt; height: 34pt; border-radius: 50%; background: #107c10; color: #fff; font-size: 20pt; line-height: 34pt; margin: 0 auto 10pt; }
-  .ilus .linea { height: 5pt; background: #e5e7eb; border-radius: 3pt; margin: 6pt auto; }
-  .ilus .der { flex: 1; background: #fff; padding: 16pt; border-left: 1px solid var(--borde); }
-  .ilus .der h3 { font: 400 15pt "Segoe UI", Arial, sans-serif; margin: 0 0 14pt; }
-  .ilus .fila { display: flex; align-items: center; gap: 10pt; margin-bottom: 10pt; font-size: 10.5pt; }
-  .ilus .fila span:first-child { width: 48pt; }
-  .ilus .campo { flex: 1; border: 1px solid #c7c7c7; border-radius: 4pt; padding: 5pt 8pt; font-size: 10pt; }
-  .ilus .botones { display: flex; justify-content: flex-end; gap: 8pt; margin-top: 26pt; }
-  .ilus .btn { border-radius: 14pt; padding: 5pt 14pt; font-size: 10pt; font-weight: 600; }
-  .ilus .primario { background: #1a73e8; color: #fff; }
-  .ilus .secundario { border: 1px solid #c7c7c7; color: #1a73e8; }
-  .marca { outline: 2.5pt solid var(--rojo); outline-offset: 3pt; }
 </style>
 </head>
 <body>
@@ -90,38 +77,20 @@
   <p class="aviso">La página dice «Adjunte PDF's - Diligencie Nombre Operativo Responsable»: ahí va tu PDF con los tres documentos. Cuando te pida un nombre, escribe el de tu operativo responsable.</p>
 </section>
 
-<section class="paso">
-  <h2>5. Guarda tu soporte</h2>
-  <p>Cuando veas <b>Carga finalizada</b>, no cierres la página:</p>
-  <ol>
-    <li>Pulsa <b>Ctrl + P</b>.</li>
-    <li>En <b>Destino</b> (o <b>Impresora</b>), elige <b>Guardar como PDF</b>.</li>
-    <li>Pulsa <b>Guardar</b>.</li>
-  </ol>
-  <figure>
-    <div class="ilus" role="img" aria-label="Ilustración: página Carga finalizada y ventana Imprimir con Guardar como PDF">
-      <div class="izq">
-        <div class="hoja">
-          <div class="check">✓</div>
-          <div style="font-size:13pt; margin-bottom:12pt">Carga finalizada</div>
-          <div class="linea" style="width:80%"></div>
-          <div class="linea" style="width:62%"></div>
-        </div>
-      </div>
-      <div class="der">
-        <h3>Imprimir</h3>
-        <div class="fila"><span>Destino</span><span class="campo marca">Guardar como PDF ▾</span></div>
-        <div class="fila"><span>Páginas</span><span class="campo">Todas</span></div>
-        <div class="botones"><span class="btn primario marca">Guardar</span><span class="btn secundario">Cancelar</span></div>
-      </div>
-    </div>
-    <figcaption>Ilustración: en tu navegador puede verse un poco distinta.</figcaption>
+<section class="paso nueva-pagina">
+  <h2>5. Toma el pantallazo de evidencia</h2>
+  <p>Cuando veas <b>Carga finalizada</b>, vuelve a la pestaña del formulario y toma un pantallazo como este. Deben verse el botón <b>Guardar</b> y el recuadro <b>Envía tu PDF</b> con el nombre de tu archivo: <code>CREACION_TERCERO_</code>, tu NIT y tu nombre.</p>
+  <figure class="evidencia">
+    <img src="img/5-pantallazo-evidencia.png" alt="Pantalla del formulario con la certificación bancaria adjunta, el botón Guardar y el recuadro «Envía tu PDF» con el nombre del archivo descargado">
+    <figcaption>Ejemplo con datos ficticios: en el tuyo aparecen tu NIT y tu nombre.</figcaption>
   </figure>
+  <p>Para tomarlo en Windows pulsa <b>Windows + Mayús + S</b>, selecciona esa parte de la pantalla y guarda la imagen.</p>
+  <p class="aviso">La evidencia es este pantallazo. Aunque el recuadro mencione guardar la página «Carga finalizada» como PDF, ya no hace falta.</p>
 </section>
 
 <section class="paso">
-  <h2>6. Envía el soporte</h2>
-  <p>Envía ese PDF junto con los demás documentos. Es la prueba de que ya cargaste tu información.</p>
+  <h2>6. Envía la evidencia</h2>
+  <p>Envía ese pantallazo junto con los demás documentos. Es la evidencia de tu trámite.</p>
 </section>
 
 </body>
