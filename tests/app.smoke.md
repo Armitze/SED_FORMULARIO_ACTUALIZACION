@@ -24,7 +24,8 @@ Desde la consola del navegador, `App` expone: `obtenerEstado()`, `establecer(val
 
 ## RIT y RUT en el PDF y en el consolidado
 - [ ] Al leer el RUT y el RIT quedan en "Soportes adjuntos" de Revisión; el PDF trae formato, RIT, RUT y demás soportes.
-- [ ] Un PDF que trae los dos documentos entra una sola vez al PDF para firmar.
+- [ ] Un PDF que trae los dos documentos entra una sola vez al PDF del formulario.
+- [ ] Revisión: el botón dice «Descargar PDF» y, al marcar las dos casillas de firma, «Descargar PDF firmado»; ningún texto habla de descargar «para firmar».
 - [ ] Un formulario de una versión anterior (datos leídos, sin archivo) pide cargarlos de nuevo en Documentos.
 - [ ] En el consolidado: columnas RIT y RUT con enlace, y RIT.pdf y RUT.pdf en la carpeta del contratista.
 

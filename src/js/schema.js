@@ -37,7 +37,7 @@
     { id: 'retencion', titulo: 'Retención en la fuente y deducciones', corto: 'Retención',
       descripcion: 'Unas preguntas para calcular cuánto te retienen en cada pago (arts. 383 y 387 del Estatuto Tributario).' },
     { id: 'revision', titulo: 'Revisión y descarga', corto: 'Revisión',
-      descripcion: 'Verifica, descarga el PDF para firmar y el Excel diligenciado.' },
+      descripcion: 'Verifica tus datos, firma aquí mismo y descarga tu PDF.' },
   ];
 
   const f = {

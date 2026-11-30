@@ -25,7 +25,7 @@
   .imp-hoja { padding: 9mm 10mm; }
   /* Si alguien imprime sin pasar por el formulario y el documento aún no está armado. */
   #impresion:empty::before {
-    content: "Para obtener el formulario usa el botón «Descargar PDF para firmar» en el paso Revisión.";
+    content: "Para obtener el formulario usa el botón «Descargar PDF» en el paso Revisión.";
     display: block;
     padding: 20mm;
     font: 12pt sans-serif;

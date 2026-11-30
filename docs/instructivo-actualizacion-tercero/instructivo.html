@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Instructivo: actualización de tercero</title>
+<!--
+  Fuente del PDF «Instructivo actualización de tercero.pdf» (raíz del repositorio).
+  Pantallazos tomados de la aplicación con datos y documentos ficticios (img/). Para regenerar el PDF:
+  msedge --headless --no-pdf-header-footer --print-to-pdf="Instructivo actualización de tercero.pdf" docs/instructivo-actualizacion-tercero/instructivo.html
+-->
+<style>
+  @page {
+    size: letter;
+    margin: 18mm 20mm 18mm 20mm;
+    @top-left { content: "Instructivo: actualización de tercero"; font: 8pt "Segoe UI", Arial, sans-serif; color: #6b7280; }
+    @bottom-right { content: "Página " counter(page) " de " counter(pages); font: 8pt "Segoe UI", Arial, sans-serif; color: #6b7280; }
+  }
+  :root { --texto: #1f2937; --suave: #4b5563; --rojo: #d0161b; --borde: #e5e7eb; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font: 11.5pt/1.5 "Segoe UI", Arial, sans-serif; color: var(--texto); margin: 0; }
+  h1, h2 { font-family: Georgia, "Times New Roman", serif; font-weight: 400; color: #111827; }
+  h1 { font-size: 26pt; margin: 0 0 6pt; line-height: 1.15; }
+  h2 { font-size: 17pt; margin: 20pt 0 4pt; break-after: avoid; }
+  p { margin: 0 0 8pt; }
+  ul, ol { margin: 0 0 8pt; padding-left: 20pt; }
+  li { margin: 2pt 0; }
+  code { font: 10pt Consolas, "Courier New", monospace; background: #f3f4f6; padding: 1pt 4pt; border-radius: 3pt; }
+  /* Cada paso va entero en una hoja (título, texto e imagen juntos); los largos se parten por bloques .junto. */
+  .paso, .junto, .aviso { break-inside: avoid; }
+  .paso.largo { break-inside: auto; }
+  .nueva-pagina { break-before: page; }
+  figure { margin: 8pt 0 12pt; break-inside: avoid; }
+  figure img { display: block; box-sizing: border-box; max-width: 100%; width: 82%; border: 1px solid var(--borde); border-radius: 4pt; }
+  figure.media img { width: 66%; }
+  figure.angosta img { width: 46%; }
+  figure.ancha img { width: 100%; }
+  figcaption, .nota { font-size: 10pt; color: var(--suave); font-style: italic; margin-top: 4pt; }
+  .aviso { border-left: 3pt solid #1e3a8a; background: #eef2fb; padding: 6pt 10pt; margin: 8pt 0; border-radius: 0 4pt 4pt 0; }
+</style>
+</head>
+<body>
+
+<h1>Instructivo: actualización de tercero</h1>
+<p>En 10 pasos diligencias el formulario 13-IF-016 y descargas tu PDF ya firmado. Usa <b>Chrome</b> o <b>Edge</b> y ten a la mano:</p>
+<ul>
+  <li>Tu <b>RUT</b> y tu <b>RIT</b> en PDF, descargados en los últimos 60 días.</li>
+  <li>Tu <b>certificación bancaria</b> (PDF, JPG o PNG).</li>
+  <li>Los datos de tu contrato: número, CRP con su fecha, código de actividad ARL, y el nombre de tu supervisor y de tu operativo.</li>
+  <li>Si vas a pedir deducciones (dependientes, crédito hipotecario, salud no POS), sus certificados.</li>
+</ul>
+<p class="nota">Las imágenes de este instructivo usan datos ficticios.</p>
+
+<section class="paso">
+  <h2>1. Elige el trámite</h2>
+  <p>Abre el archivo <code>Creacion o actualizacion de terceros.html</code> y pulsa <b>Actualización de tercero</b>.</p>
+  <figure class="media"><img src="img/1-elige-tramite.png" alt="Pantalla «¿Qué trámite vas a hacer?» con la opción Actualización de tercero marcada"></figure>
+</section>
+
+<section class="paso largo">
+  <div class="junto">
+  <h2>2. Carga tu RUT y tu RIT</h2>
+  <p>Arrastra cada PDF a su recuadro, o pulsa <b>búscalo en tu equipo</b>. Los dos son obligatorios.</p>
+  <ul>
+    <li><b>RUT:</b> DIAN → MUISCA → <i>Copia del RUT</i>.</li>
+    <li><b>RIT:</b> Oficina Virtual de la Secretaría Distrital de Hacienda → <i>Mi RIT</i> → <i>Certificado RIT</i>.</li>
+  </ul>
+  <p>Deben ser los PDF que descargas de esos portales (no fotos ni escaneos) y tener máximo 60 días de impresos.</p>
+  <figure class="media"><img src="img/2-documentos.png" alt="Paso Documentos con los recuadros «Tu RUT» y «Tu RIT» marcados"></figure>
+  </div>
+  <div class="junto">
+  <p>Cuando el formulario los lee, cada recuadro queda en verde y dice cuántos datos usó. Pulsa <b>Continuar</b>.</p>
+  <figure class="media"><img src="img/2-documentos-cargados.png" alt="Recuadros del RUT y el RIT en verde y el botón Continuar marcado"></figure>
+  </div>
+</section>
+
+<section class="paso">
+  <h2>3. Guarda tu formulario</h2>
+  <p>La primera vez que avanzas, el navegador te pregunta dónde guardar tu formulario. Elige una carpeta que recuerdes. Desde ahí se guarda solo en ese archivo y arriba a la derecha verás <b>Guardado</b>. Si dice <b>Sin guardar</b>, pulsa <b>Guardar</b>.</p>
+  <figure><img src="img/3-guardado.png" alt="Parte superior del formulario con el aviso «Sin guardar» y el enlace Guardar marcados"></figure>
+  <p class="aviso">Tus datos quedan dentro de ese archivo. Para continuar otro día, abre ese mismo archivo: no empieces de nuevo.</p>
+</section>
+
+<section class="paso">
+  <h2>4. Revisa tus datos personales y de contacto</h2>
+  <p>Los pasos <b>Personales</b> y <b>Contacto</b> ya vienen llenos con lo que dice tu RUT. Revísalos, responde si eres pensionado y completa lo que falte. Con <b>Siguiente</b> pasas al paso que sigue y con <b>Anterior</b> regresas.</p>
+  <figure class="angosta"><img src="img/4-personales.png" alt="Paso Datos personales diligenciado con los datos del RUT"></figure>
+  <p>Si habías escrito algo distinto a lo que trae el documento, debajo del campo aparece «Tu RUT dice: … · Usar este».</p>
+</section>
+
+<section class="paso">
+  <h2>5. Registra tu cuenta para pagos</h2>
+  <p>Elige el banco, escribe la sucursal, el tipo y el número de cuenta, tal como aparecen en tu certificación bancaria. Luego pulsa <b>Adjuntar archivo</b> y adjunta la certificación.</p>
+  <figure class="angosta"><img src="img/5-pagos.png" alt="Paso Cuenta para pagos con la certificación bancaria adjunta, marcada"></figure>
+</section>
+
+<section class="paso">
+  <h2>6. Revisa la información tributaria</h2>
+  <p>La actividad económica sale de tu RUT y de tu RIT, y el régimen de IVA lo fija tu RUT. Si alguno no corresponde, actualiza el documento en la entidad y cárgalo de nuevo en el paso 2.</p>
+  <figure class="angosta"><img src="img/6-tributario.png" alt="Paso Información tributaria con las actividades del RUT y el RIT y el régimen de IVA"></figure>
+</section>
+
+<section class="paso">
+  <h2>7. Completa los datos del contrato</h2>
+  <p>El formulario busca tu contrato con la SED en SECOP II y llena el año, los valores y las fechas. Si tienes varios contratos, elige cuál es. Verifica esos datos y escribe los que faltan:</p>
+  <ul>
+    <li><b>Número de contrato</b> de la SED y <b>valor del pago mensual</b>.</li>
+    <li><b>Código de actividad ARL</b>: el de tu certificado de afiliación.</li>
+    <li><b>CRP</b> y su fecha, y si el contrato usa vigencias futuras: te los da tu supervisor o tu operativo.</li>
+    <li><b>Área funcional</b>, nombre y cargo de tu <b>supervisor</b>, y nombre e identificación de tu <b>operativo</b>.</li>
+  </ul>
+  <figure class="media"><img src="img/7-contrato.png" alt="Paso Datos del contrato con el recuadro «Tu contrato en SECOP II» y los primeros campos"></figure>
+  <p class="nota">Sin internet, o si SECOP II no responde, todos los datos del contrato se escriben a mano.</p>
+</section>
+
+<section class="paso largo">
+  <div class="junto">
+  <h2>8. Responde las preguntas de retención</h2>
+  <p>Responde <b>Sí</b> o <b>No</b> a las cuatro preguntas. La tercera (Régimen SIMPLE) la responde tu RUT.</p>
+  <figure class="angosta"><img src="img/8-retencion-preguntas.png" alt="Las cuatro preguntas de la certificación para la retención en la fuente"></figure>
+  </div>
+  <div class="junto">
+  <p>Debajo, marca las deducciones que apliquen en tu caso, llena sus datos y adjunta el certificado de cada una. Responde también si haces aportes a una cuenta AFC o a pensiones voluntarias.</p>
+  <figure class="angosta"><img src="img/8-retencion-deducciones.png" alt="Casillas de deducciones y preguntas de aportes a AFC y pensiones voluntarias"></figure>
+  <p class="aviso">Si respondes <b>Sí</b> a la pregunta 4 (costos y gastos), las deducciones y los aportes a AFC y pensiones voluntarias quedan bloqueados: no aplican en ese caso.</p>
+  </div>
+</section>
+
+<section class="paso">
+  <h2>9. Revisa, firma y descarga</h2>
+  <p>El paso <b>Revisión</b> muestra lo que falta. Si hay pendientes, pulsa <b>Ir</b> en cada uno para completarlo.</p>
+  <p>Cuando no queden pendientes, marca las dos casillas de <b>Autorización y firma</b>: con eso firmas electrónicamente. Después pulsa <b>Descargar PDF firmado</b>.</p>
+  <figure class="media"><img src="img/9-revision.png" alt="Casillas de autorización y firma marcadas y el botón Descargar PDF firmado marcado"></figure>
+  <p>El PDF queda en tu carpeta de <b>Descargas</b> con tu nombre, tu apellido, el número y el año del contrato. Trae el formato en la primera hoja y, después, tu RIT, tu RUT, la certificación bancaria y los certificados que adjuntaste.</p>
+  <p class="aviso">No tienes que imprimirlo ni firmarlo a mano: ya sale firmado. Si cambias algún dato después de firmar, vuelve a marcar las casillas y descárgalo otra vez.</p>
+</section>
+
+<section class="paso">
+  <h2>10. Envía tu PDF</h2>
+  <p>Envía el PDF a tu operativo o a tu jefe de área, quien lo remite a <code>actualizarterceros@educacionbogota.gov.co</code>.</p>
+  <p class="nota">Si al abrir el formulario aparece el aviso «Hay una nueva versión», pulsa <b>Actualizar</b>: tus datos se conservan.</p>
+</section>
+
+</body>
+</html>
