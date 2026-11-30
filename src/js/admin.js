@@ -2,8 +2,8 @@
 //
 // Deja cambiar los parámetros (UVT, años, topes, datos de operación) y las listas desplegables sin tocar el
 // código. Los cambios no alteran este archivo: con «Publicar» se generan los archivos de una versión nueva
-// (el formulario con los ajustes adentro y version.json) para subirlos al repositorio; los formularios ya
-// entregados muestran entonces el aviso de «nueva versión». Las reglas de cada dato están en ajustes.js.
+// (el formulario publicado con los ajustes adentro y version.json) para subirlos al repositorio; los formularios
+// ya entregados muestran entonces el aviso de «nueva versión». Las reglas de cada dato están en ajustes.js.
 //
 // La clave se guarda como huella (SHA-256 con sal) dentro de los ajustes. Disuade a curiosos, no es una
 // barrera fuerte: el archivo se puede inspeccionar. Lo que protege a los demás es el acceso al repositorio.
@@ -61,7 +61,7 @@
 
   const ses = {
     dialogo: null, autenticado: false, inicial: null, b: null, textos: {}, erroresParametro: {},
-    pestana: 'parametros', lista: 'bancos', busqueda: '', nuevas: new WeakSet(), generado: null, mensaje: '', temporizador: null,
+    pestana: 'parametros', lista: 'bancos', busqueda: '', nuevas: new WeakSet(), generado: null, pideArchivo: false, mensaje: '', temporizador: null,
   };
 
   const versionActual = () => (root.App && root.App.version) || (root.BUILD_INFO && root.BUILD_INFO.version) || '0.0.0';
@@ -118,6 +118,7 @@
     try { root.localStorage.removeItem(LLAVE_BORRADOR); } catch (e) { /* nada */ }
     ses.nuevas = new WeakSet();
     ses.generado = null;
+    ses.pideArchivo = false;
     prepararBorrador();
   }
 
@@ -175,10 +176,10 @@
     return e;
   }
 
-  async function traer(url, comoTexto) {
+  async function traer(url, comoTexto, esperaMs) {
     const cfg = root.CONFIG.actualizaciones || {};
     const control = typeof AbortController === 'function' ? new AbortController() : null;
-    const espera = control ? setTimeout(() => control.abort(), cfg.tiempoMaximoMs || 8000) : null;
+    const espera = control ? setTimeout(() => control.abort(), esperaMs || cfg.tiempoMaximoMs || 8000) : null;
     try {
       const r = await root.fetch(url + (url.includes('?') ? '&' : '?') + 't=' + Date.now(), { cache: 'no-store', signal: control ? control.signal : undefined });
       if (!r.ok) throw new Error('HTTP ' + r.status);
@@ -188,28 +189,43 @@
     }
   }
 
-  /**
-   * El formulario sobre el que se ponen los ajustes: el publicado (tal como salió de la compilación) si es
-   * esta misma versión; si no se puede consultar o este archivo es más nuevo, este archivo.
-   */
-  async function baseParaPublicar() {
-    const propia = () => root.Guardado.capturar();
-    const cfg = root.CONFIG.actualizaciones;
-    if (!cfg || !cfg.versionUrl || !cfg.htmlUrl || typeof root.fetch !== 'function') return { base: propia(), origen: 'archivo' };
-    let info;
-    try { info = await traer(cfg.versionUrl, false); } catch (e) { return { base: propia(), origen: 'sin-conexion' }; }
-    const publicada = info && info.version ? String(info.version) : '';
-    if (A.versionMayor(publicada, versionActual())) throw codigo('DESACTUALIZADO', publicada);
-    if (A.versionMayor(versionActual(), publicada)) return { base: propia(), origen: 'archivo' };
-    try {
-      const texto = await traer(cfg.htmlUrl, true);
-      if (root.Guardado.esFormulario(texto) && A.tieneBloque(texto)) return { base: texto, origen: 'publicada' };
-    } catch (e) { return { base: propia(), origen: 'sin-conexion' }; }
-    return { base: propia(), origen: 'archivo' };
+  // La versión nueva se arma sobre el ARCHIVO del formulario (el publicado o uno que elija el administrador),
+  // nunca sobre la página abierta: las extensiones del navegador agregan elementos a la página y quedarían
+  // publicados para todos.
+  const ESPERA_DESCARGA_MS = 90000;
+
+  /** Lanza si el texto no es un formulario en limpio de esta misma versión. */
+  function comprobarBase(texto, codigoError) {
+    const actual = versionActual();
+    if (!root.Guardado.esFormulario(texto) || !A.tieneBloque(texto)) {
+      throw codigo(codigoError, 'no es un formulario compilado (sirve el que se descarga del repositorio, no uno guardado desde el navegador).');
+    }
+    if (!/<\/body>\s*<\/html>\s*$/i.test(texto)) throw codigo(codigoError, 'tiene contenido agregado al final que no es del formulario.');
+    const version = A.versionDeTexto(texto);
+    if (version !== actual) throw codigo(codigoError, 'es la versión ' + (version || 'desconocida') + ' y este formulario es la ' + actual + '.');
   }
 
-  /** Arma los archivos de la versión nueva: { version, html, json, origen }. */
-  async function generar() {
+  /** El formulario publicado, tal como está en el repositorio. Lanza SIN_BASE si no se puede usar. */
+  async function basePublicada() {
+    const cfg = root.CONFIG.actualizaciones;
+    if (!cfg || !cfg.versionUrl || !cfg.htmlUrl || typeof root.fetch !== 'function') throw codigo('SIN_BASE', 'Este formulario no tiene la dirección de la versión publicada.');
+    const actual = versionActual();
+    let info;
+    try { info = await traer(cfg.versionUrl, false); } catch (e) { throw codigo('SIN_BASE', 'No pudimos consultar la versión publicada.'); }
+    const publicada = info && info.version ? String(info.version) : '';
+    if (A.versionMayor(publicada, actual)) throw codigo('DESACTUALIZADO', publicada);
+    if (A.versionMayor(actual, publicada)) throw codigo('SIN_BASE', 'Este formulario (' + actual + ') es más nuevo que el publicado (' + (publicada || 'ninguno') + ').');
+    let texto;
+    try { texto = await traer(cfg.htmlUrl, true, ESPERA_DESCARGA_MS); } catch (e) { throw codigo('SIN_BASE', 'No pudimos descargar el formulario publicado.'); }
+    try { comprobarBase(texto, 'SIN_BASE'); } catch (e) { throw codigo('SIN_BASE', 'El formulario publicado ' + e.message); }
+    return texto;
+  }
+
+  /**
+   * Arma los archivos de la versión nueva: { version, html, json, origen }.
+   * textoElegido: el archivo del formulario que eligió el administrador (cuando no se pudo usar el publicado).
+   */
+  async function generar(textoElegido) {
     const pendientes = problemas();
     if (pendientes.length) throw codigo('PENDIENTES', pendientes.join('\n'));
     const version = limpio(ses.b.version);
@@ -218,7 +234,12 @@
     // Dentro del archivo va lo que difiere del código, no solo lo cambiado hoy.
     const total = A.diferencias(valoresDelBorrador(), A.fabrica());
     const ajustes = { version, fecha, notas, clave: ses.b.clave, config: total.config, catalogos: total.catalogos };
-    const { base, origen } = await baseParaPublicar();
+    const elegido = typeof textoElegido === 'string';
+    if (elegido) {
+      try { comprobarBase(textoElegido, 'ARCHIVO'); } catch (e) { throw codigo('ARCHIVO', 'Ese archivo ' + e.message); }
+    }
+    const base = elegido ? textoElegido : await basePublicada();
+    const origen = elegido ? 'archivo' : 'publicada';
     const enLimpio = root.Guardado.html(null, base);
     return { version, origen, html: A.conMarca(A.html(enLimpio, ajustes), version, fecha), json: JSON.stringify({ version, notas }, null, 2) + '\n' };
   }
@@ -460,11 +481,26 @@
       estadoEl.textContent = '';
       if (ses.mensaje) estadoEl.append(h('p', { class: 'mensaje mensaje--error', role: 'alert' }, ses.mensaje));
       const g = ses.generado;
+      if (!g && ses.pideArchivo) {
+        // Sin el formulario publicado: el administrador elige el archivo en limpio de esta versión.
+        const entrada = h('input', { type: 'file', id: 'admin-base', accept: '.html,.htm,text/html', class: 'sr-only', onchange: async (e) => {
+          const archivo = e.target.files && e.target.files[0];
+          if (!archivo) return;
+          let texto = null;
+          try { texto = await archivo.text(); } catch (error) { ses.mensaje = 'No pudimos leer ese archivo.'; }
+          if (texto !== null) await intentar(texto);
+          pintar();
+        } });
+        estadoEl.append(
+          h('p', { class: 'dialogo-texto' }, 'Para continuar, elige el archivo del formulario en limpio de la versión ' + versionActual() +
+            ' (el que se descarga del repositorio). La versión nueva se arma sobre ese archivo.'),
+          h('div', { class: 'admin-descargas' }, h('label', { class: 'boton boton--secundario', for: 'admin-base' }, 'Elegir el archivo del formulario'), entrada));
+      }
       if (!g) return;
       const subida = enlaceSubida();
       estadoEl.append(
         h('h3', { class: 'admin-subtitulo' }, 'Archivos de la versión ' + g.version),
-        g.origen === 'sin-conexion' ? h('p', { class: 'admin-nota' }, 'No pudimos consultar la versión publicada: los archivos se armaron a partir de este formulario.') : null,
+        h('p', { class: 'admin-nota' }, g.origen === 'publicada' ? 'Armados sobre el formulario publicado en el repositorio.' : 'Armados sobre el archivo que elegiste.'),
         h('div', { class: 'admin-descargas' },
           ARCHIVOS_HTML.map((nombre) => h('button', { type: 'button', class: 'boton boton--secundario', onclick: () => descargar(g.html, nombre, 'text/html') }, 'Descargar ' + nombre)),
           h('button', { type: 'button', class: 'boton boton--secundario', onclick: () => descargar(g.json, 'version.json', 'application/json') }, 'Descargar version.json')),
@@ -475,20 +511,27 @@
           h('li', null, 'En unos minutos, los formularios ya entregados mostrarán el aviso de nueva versión con el botón «Actualizar».')));
     };
 
+    /** Genera con el formulario publicado o, si se pasa, con el texto del archivo elegido. */
+    async function intentar(textoElegido) {
+      ses.mensaje = '';
+      try {
+        ses.generado = await generar(textoElegido);
+        ses.pideArchivo = false;
+        guardarBorrador();
+      } catch (e) {
+        ses.generado = null;
+        if (e.codigo === 'SIN_BASE') ses.pideArchivo = true;
+        ses.mensaje = e.codigo === 'DESACTUALIZADO'
+          ? 'Ya hay una versión más reciente publicada (' + e.message + '). Cierra este menú, actualiza el formulario con el aviso de nueva versión y vuelve a hacer los cambios.'
+          : ['PENDIENTES', 'SIN_BASE', 'ARCHIVO'].includes(e.codigo) ? e.message : 'No pudimos generar los archivos. ' + (e.message || '');
+      }
+    }
+
     const boton = h('button', { type: 'button', class: 'boton boton--primario', id: 'admin-generar', disabled: !hayCambios || pendientes.length > 0 }, 'Generar archivos de la versión');
     boton.addEventListener('click', async () => {
       boton.disabled = true;
       boton.textContent = 'Generando…';
-      ses.mensaje = '';
-      try {
-        ses.generado = await generar();
-        guardarBorrador();
-      } catch (e) {
-        ses.generado = null;
-        ses.mensaje = e.codigo === 'DESACTUALIZADO'
-          ? 'Ya hay una versión más reciente publicada (' + e.message + '). Cierra este menú, actualiza el formulario con el aviso de nueva versión y vuelve a hacer los cambios.'
-          : e.codigo === 'PENDIENTES' ? e.message : 'No pudimos generar los archivos. ' + (e.message || '');
-      }
+      await intentar();
       pintar();
     });
 

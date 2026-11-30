@@ -319,6 +319,12 @@
 
   const tieneBloque = (html) => RE_BLOQUE.test(String(html || ''));
 
+  /** Versión de un formulario a partir de su texto: la de su marca o, si es mayor, la de sus ajustes ('' si no tiene marca). */
+  function versionDeTexto(html) {
+    const m = /Formulario 13-IF-016 · versión (\d+(?:\.\d+)+)/.exec(String(html || '').slice(0, 2000));
+    return m ? versionEfectiva(m[1], leerDeTexto(html)) : '';
+  }
+
   // JSON seguro dentro de un script: '<' y los separadores de línea de Unicode van escapados.
   const BARRA = String.fromCharCode(92);
   function jsonSeguro(datos) {
@@ -402,7 +408,7 @@
     obtener, poner, versionMayor, esVersion, siguienteVersion, versionEfectiva,
     textoParametro, interpretarParametro, validarParametros,
     aFilas, deFilas, interpretarCelda, textoCelda, validarLista,
-    normalizar, leerEmbebido, leerDeTexto, tieneBloque, html, conMarca,
+    normalizar, leerEmbebido, leerDeTexto, tieneBloque, versionDeTexto, html, conMarca,
     foto, aplicar, diferencias, iniciar,
     /** Ajustes del archivo abierto (o null). */
     actual: () => estado.ajustes,

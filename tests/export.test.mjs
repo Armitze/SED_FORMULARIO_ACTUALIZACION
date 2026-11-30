@@ -1060,11 +1060,31 @@ const PRUEBA_ADMIN = String.raw`(async () => {
   d.querySelector('[data-pestana="publicar"]').click();
   r.resumen = [...d.querySelectorAll('.admin-resumen li')].map((li) => li.textContent);
   r.versiones = [App.version, d.querySelector('#admin-version-nueva').value];
+  // Con el formulario publicado a la mano, la versión se arma sobre ese archivo (no sobre la página abierta).
   const fetchOriginal = window.fetch;
+  const publicado = '<!DOCTYPE html>\n<!-- Formulario 13-IF-016 · versión ' + App.version + ' · publicado de prueba -->\n<html><body><p id="publicado-de-prueba"></p>' +
+    '<script type="application/json" id="datos-formulario"></scr' + 'ipt><script type="application/json" id="ajustes-admin"></scr' + 'ipt></body></html>\n';
+  const responder = (cuerpo) => Promise.resolve({ ok: true, json: () => Promise.resolve(JSON.parse(cuerpo)), text: () => Promise.resolve(cuerpo) });
+  window.fetch = (url) => responder(String(url).includes('version.json') ? JSON.stringify({ version: App.version }) : publicado);
+  d.querySelector('#admin-generar').click();
+  await espera(500);
+  const p = Admin._sesion.generado;
+  r.publicada = p && { origen: p.origen, sobreElArchivo: p.html.includes('id="publicado-de-prueba"') && !p.html.includes('id="app"'), uvt: Ajustes.leerDeTexto(p.html).config.uvt === r.uvtNueva };
+  // Sin poder consultarlo: no se usa la página; se pide el archivo del formulario.
   window.fetch = () => Promise.reject(new Error('sin red'));
   d.querySelector('#admin-generar').click();
-  await espera(800);
+  await espera(500);
   window.fetch = fetchOriginal;
+  r.sinRed = { generado: !!Admin._sesion.generado, pideArchivo: !!d.querySelector('#admin-base'), mensaje: (d.querySelector('.admin-resultado .mensaje') || {}).textContent || '' };
+  return r;
+})()`;
+
+// Segunda parte, después de elegir el archivo del formulario en el selector (lo hace la prueba por DevTools).
+const PRUEBA_ADMIN_ARCHIVO = String.raw`(async () => {
+  const espera = (ms) => new Promise((res) => setTimeout(res, ms));
+  const d = document.getElementById('admin');
+  for (let i = 0; i < 80 && !Admin._sesion.generado; i++) await espera(100);
+  const r = { mensaje: (d.querySelector('.admin-resultado .mensaje') || {}).textContent || '', inactivo: CATALOGOS.arl.find((a) => !CONFIG.arlActivas.includes(a.codigo)).codigo, uvtNueva: CONFIG.uvt + 1000 };
   const g = Admin._sesion.generado;
   const a = g ? Ajustes.leerDeTexto(g.html) : null;
   r.generado = g && { version: g.version, origen: g.origen, json: g.json, esFormulario: Guardado.esFormulario(g.html), sinDatos: !Guardado.leerDeTexto(g.html),
@@ -1072,7 +1092,7 @@ const PRUEBA_ADMIN = String.raw`(async () => {
       listas: Object.keys(a.catalogos).join(), clave: !!a.clave,
       banco: a.catalogos.bancos.filter((b) => b.nombre === 'Banco Ficticio de Prueba' && b.social === b.nombre && b.codigo === '9990' && b.interno === false).length },
     descargas: d.querySelectorAll('.admin-descargas .boton').length, enlace: (d.querySelector('.admin-pasos a') || {}).href || '' };
-  r.estaCopia = CONFIG.uvt + 1000 === r.uvtNueva;
+  r.estaCopia = Admin._sesion.b.config.uvt === r.uvtNueva && CONFIG.uvt === r.uvtNueva - 1000;
   r.html = g && g.html;
   Admin._descartar();
   d.close();
@@ -1302,10 +1322,28 @@ ${propios.map((p) => `<script src="${relativo(p)}"></script>`).join('\n')}
     const salida = path.join(TMP, 'formulario-admin.html');
     assert.equal(construirCon(entrada, salida).status, 0);
     if (!NAVEGADOR) return t.skip('No hay Edge/Chrome para probar en navegador');
-    const res = await enNavegador(pathToFileURL(salida).href, PRUEBA_ADMIN);
+    // Elige un archivo en el selector del administrador, como lo haría la persona.
+    const elegir = async (enviar, archivo) => {
+      const raiz = (await enviar('DOM.getDocument', { depth: 0 })).result.root.nodeId;
+      const nodo = (await enviar('DOM.querySelector', { nodeId: raiz, selector: '#admin-base' })).result.nodeId;
+      await enviar('DOM.setFileInputFiles', { nodeId: nodo, files: [archivo] });
+    };
+    const res = await enNavegador(pathToFileURL(salida).href, PRUEBA_ADMIN, async (evaluar, enviar) => {
+      await elegir(enviar, path.join(RAIZ, 'package.json'));
+      const otro = await evaluar(`(async () => { await new Promise((r) => setTimeout(r, 500)); const d = document.getElementById('admin');
+        return { mensaje: (d.querySelector('.admin-resultado .mensaje') || {}).textContent || '', generado: !!Admin._sesion.generado, sigue: !!d.querySelector('#admin-base') }; })()`);
+      await elegir(enviar, salida);
+      return { otro, archivo: await evaluar(PRUEBA_ADMIN_ARCHIVO) };
+    });
     assert.equal(res.excepcion, undefined, JSON.stringify(res.excepcion));
     assert.deepEqual(sinConsultaVersion(res.errores), [], 'sin errores en la consola');
-    const a = res.valor;
+    const a = Object.assign({}, res.valor, res.extra.archivo);
+    assert.deepEqual(a.publicada, { origen: 'publicada', sobreElArchivo: true, uvt: true }, 'se arma sobre el formulario publicado, no sobre la página abierta');
+    assert.deepEqual([a.sinRed.generado, a.sinRed.pideArchivo], [false, true], 'sin el publicado no genera: pide el archivo del formulario');
+    assert.match(a.sinRed.mensaje, /No pudimos consultar la versión publicada/);
+    assert.deepEqual([res.extra.otro.generado, res.extra.otro.sigue], [false, true]);
+    assert.match(res.extra.otro.mensaje, /Ese archivo no es un formulario compilado/);
+    assert.equal(a.mensaje, '', 'con el archivo del formulario sí genera');
     assert.deepEqual(a.abre, { sinMenuDelNavegador: true, abierto: true, pestanas: 0, pideCrear: true }, 'sin clave publicada pide crearla');
     assert.match(a.claveCorta, /al menos 8 caracteres/);
     assert.equal(a.entra, 4);
@@ -1318,7 +1356,7 @@ ${propios.map((p) => `<script src="${relativo(p)}"></script>`).join('\n')}
     assert.deepEqual(a.resumen, [`Valor de la UVT (pesos): ${a.uvtNueva - 1000} → ${a.uvtNueva}`, 'Códigos ARL que se pueden elegir: 38 → 39',
       'Bancos: 76 → 77 opciones (1 agregada)', 'Clave del administrador: nueva']);
     assert.ok(Guardado.versionMayor(sugerida, actual), 'propone la versión siguiente');
-    assert.deepEqual(a.generado, { version: sugerida, origen: 'sin-conexion', json: JSON.stringify({ version: sugerida, notas: '' }, null, 2) + '\n',
+    assert.deepEqual(a.generado, { version: sugerida, origen: 'archivo', json: JSON.stringify({ version: sugerida, notas: '' }, null, 2) + '\n',
       esFormulario: true, sinDatos: true, descargas: 3, enlace: 'https://github.com/Armitze/SED_FORMULARIO_ACTUALIZACION/upload/main',
       ajustes: { version: sugerida, config: 'arlActivas,uvt', uvt: a.uvtNueva, arl: true, listas: 'bancos', clave: true, banco: 1 } });
     assert.equal(a.estaCopia, true, 'el formulario abierto no cambia: los ajustes van en los archivos generados');

@@ -175,3 +175,12 @@ describe('bloque del archivo', () => {
     }
   });
 });
+
+describe('versionDeTexto', () => {
+  test('la de la marca o, si es mayor, la de los ajustes', () => {
+    assert.equal(A.versionDeTexto(BASE), '1.2.15');
+    assert.equal(A.versionDeTexto(A.html(BASE, { version: '1.2.16', clave: CLAVE })), '1.2.16');
+    assert.equal(A.versionDeTexto(A.conMarca(A.html(BASE, { version: '1.2.16', clave: CLAVE }), '1.2.16', 'hoy')), '1.2.16');
+    assert.equal(A.versionDeTexto('<!DOCTYPE html>\n<html></html>'), '', 'un archivo guardado desde el navegador no trae marca');
+  });
+});
